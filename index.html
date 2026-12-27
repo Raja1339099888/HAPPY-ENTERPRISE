@@ -2520,6 +2520,8 @@
               <div class="card-actions">
                 <button type="button" class="btn btn-primary btn-sm" onclick="openReceiptModal('${b.id}')">🖨 View / Print</button>
                 <button type="button" class="btn btn-danger-soft btn-sm" onclick="openSalesReturnModal('${b.id}')">↩ சேல்ஸ் ரிட்டன்</button>
+              <button type="button" class="btn btn-sm" style="background: #fef3c7; color: #b45309; border: 1px solid #fcd34d;" onclick="openEditBillModal('${b.id}')">✏️ Edit</button>
+
               </div>
             </div>
           </div>
@@ -2997,6 +2999,36 @@
 
     renderHeader();
     renderDashboard();
+    /* ---------- BULK WHATSAPP (PDF/IMAGE) ---------- */
+function shareSelectedBillsWhatsApp(mode) {
+  const selectedIds = Array.from(selectedBillIds || []);
+  const selectedBills = (db.bills || []).filter(b => selectedIds.includes(b.id));
+  if (!selectedBills.length) {
+    return showToast('முதலில் குறைந்தது ஒரு பில்லைத் தேர்ந்தெடுக்கவும்!');
+  }
+
+  let msg = `*Happy Enterprise - பில் விவரம்*\n`;
+  msg += `மொத்த பில்கள்: ${selectedBills.length}\n`;
+  msg += `------------------------\n`;
+  let grandTotal = 0;
+  selectedBills.forEach((b, i) => {
+    const amt = Number(b.grandTotal || b.total || 0);
+    grandTotal += amt;
+    msg += `${i + 1}. ${b.billNo} - ${b.outletName || ''} : ₹${amt.toFixed(2)}\n`;
+  });
+  msg += `------------------------\n`;
+  msg += `*மொத்த தொகை: ₹${grandTotal.toFixed(2)}*\n`;
+  msg += mode === 'pdf' ? '(PDF வடிவத்தில் அனுப்பப்பட்டது)' : '(Image வடிவத்தில் அனுப்பப்பட்டது)';
+
+  if (navigator.share) {
+    navigator.share({ title: 'Happy Enterprise Bills', text: msg }).catch(() => {
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    });
+  } else {
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  }
+}
+
   </script>
 </body>
 </html>

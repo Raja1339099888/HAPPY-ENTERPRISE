@@ -582,7 +582,20 @@
             <select id="outlet-beat-select" class="select"></select>
           </div>
         </div>
-        <div class="pills" id="outlet-beat-pills"></div>
+        <div id="beatSummaryBox" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0;">
+  <div style="background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 10px; padding: 10px 6px; text-align: center;">
+    <div style="font-size: 11px; color: #3730a3; font-weight: 600;">மொத்த கடைகள்</div>
+    <div id="totalShopsCount" style="font-size: 20px; font-weight: 800; color: #1e3a8a;">0</div>
+  </div>
+  <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 10px 6px; text-align: center;">
+    <div style="font-size: 11px; color: #065f46; font-weight: 600;">பில் ஆனவை</div>
+    <div id="billedShopsCount" style="font-size: 20px; font-weight: 800; color: #047857;">0</div>
+  </div>
+  <div style="background: #fff1f2; border: 1px solid #fecdd3; border-radius: 10px; padding: 10px 6px; text-align: center;">
+    <div style="font-size: 11px; color: #9f1239; font-weight: 600;">மீதம் உள்ளவை</div>
+    <div id="pendingShopsCount" style="font-size: 20px; font-weight: 800; color: #be123c;">0</div>
+  </div>
+        </div>
         <div id="outlets-list"></div>
       </section>
 
@@ -2100,10 +2113,21 @@
       const beatSel = document.getElementById('outlet-beat-select');
       beatSel.innerHTML = beats.map(b => `<option value="${b}">${b === 'ALL' ? 'அனைத்து Beat (All Beats)' : b}</option>`).join('');
       beatSel.value = beats.includes(activeBeat) ? activeBeat : 'ALL';
-      document.getElementById('outlet-beat-pills').innerHTML = beats.map(b =>
-        `<button type="button" class="pill ${activeBeat === b ? 'active' : ''}" data-beat="${b}">${b === 'ALL' ? 'அனைத்தும்' : b}</button>`
-      ).join('');
-      document.querySelectorAll('#outlet-beat-pills .pill').forEach(p => p.addEventListener('click', () => { activeBeat = p.dataset.beat; renderOutlets(); }));
+        const beatFilteredOutlets = db.outlets.filter(o => (activeBeat === 'ALL' || o.beat === activeBeat));
+  const todayStr = new Date().toISOString().split('T')[0];
+  const todayBilledIds = new Set(
+    (db.bills || [])
+      .filter(b => (b.date || b.createdAt || '').startsWith(todayStr))
+      .map(b => b.outletId || b.customerId)
+  );
+  const totalCount = beatFilteredOutlets.length;
+  const billedCount = beatFilteredOutlets.filter(o => todayBilledIds.has(o.id)).length;
+  const pendingCount = Math.max(0, totalCount - billedCount);
+
+  document.getElementById('totalShopsCount').textContent = totalCount;
+  document.getElementById('billedShopsCount').textContent = billedCount;
+  document.getElementById('pendingShopsCount').textContent = pendingCount;
+
       const list = db.outlets.filter(o => (activeBeat === 'ALL' || o.beat === activeBeat) && (!q || o.name.toLowerCase().includes(q) || o.beat.toLowerCase().includes(q)));
       document.getElementById('outlets-list').innerHTML = list.length ? list.map(o => {
         const acc = getOutletAccount(o.id);

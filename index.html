@@ -1134,6 +1134,15 @@
             <tbody id="eb-items-tbody"></tbody>
           </table>
         </div>
+        <!-- Add New Item inside Edit Bill -->
+<div style="display:flex; gap:6px; margin:10px 0; align-items:center; background:#f8fafc; padding:8px; border-radius:8px; border:1px solid #cbd5e1;">
+  <select id="eb-add-prod" class="form-control" style="flex:1; min-width:0; padding:6px; font-size:12px;">
+    <option value="">+ பொருள் தேர்வு</option>
+  </select>
+  <input type="number" id="eb-add-qty" class="form-control" value="1" min="1" step="any" style="width:55px; padding:6px; font-size:12px; text-align:center;" placeholder="Qty">
+  <button type="button" class="btn btn-primary btn-sm" style="padding:6px 10px; font-size:12px; white-space:nowrap;" onclick="addItemToEditBill()">+ சேர்</button>
+</div>
+
         <div class="due-box"><div class="due-row total"><span>புதிய மொத்த தொகை</span><span id="eb-grand-total">₹0.00</span></div></div>
         <div class="toolbar-row" style="margin-top:10px;">
           <button type="button" class="btn btn-outline" style="flex:1;" data-close="modal-edit-bill">Cancel</button>
@@ -2547,6 +2556,9 @@
       document.getElementById('eb-pay-mode').value = b.payMode || 'CASH';
       document.getElementById('eb-paid-now').value = Number(b.paidAtBilling || 0);
       editingBillItems = b.items.map(it => ({ ...it }));
+       const ebSel = document.getElementById('eb-add-prod');
+  if (ebSel) ebSel.innerHTML = '<option value="">+ பொருள் தேர்வு</option>' + (db.products || []).map(p => `<option value="${p.id}">${p.name} (₹${p.rate || p.price || 0})</option>`).join('');
+
       renderEditBillItems(); openModal('modal-edit-bill');
     }
     function renderEditBillItems() {
@@ -2563,6 +2575,32 @@
       const cell = document.getElementById(`eb-row-amt-${idx}`); if (cell) cell.textContent = fmtMoney(amt);
       document.getElementById('eb-grand-total').textContent = fmtMoney(editingBillItems.reduce((s, x) => s + Number(x.amount || 0), 0));
     }
+    function addItemToEditBill() {
+  const pid = document.getElementById('eb-add-prod').value;
+  const qty = Number(document.getElementById('eb-add-qty').value) || 0;
+  if (!pid || qty <= 0) return showToast('பொருளையும் அளவையும் (Qty) சரியாகத் தேர்ந்தெடுக்கவும்!');
+  const p = (db.products || []).find(x => x.id === pid);
+  if (!p) return showToast('பொருள் கிடைக்கவில்லை!');
+
+  const existing = editingBillItems.find(it => it.productId === pid || it.name === p.name);
+  const rate = Number(p.rate || p.price || 0);
+  if (existing) {
+    existing.qty = Number(existing.qty || 0) + qty;
+  } else {
+    editingBillItems.push({
+      productId: p.id,
+      name: p.name,
+      unit: p.unit || 'பீஸ்',
+      qty: qty,
+      rate: rate
+    });
+  }
+  document.getElementById('eb-add-prod').value = '';
+  document.getElementById('eb-add-qty').value = '1';
+  renderEditBillItems();
+  showToast(`${p.name} இந்த பில்லில் சேர்க்கப்பட்டது!`);
+}
+
     document.getElementById('form-edit-bill').addEventListener('submit', e => {
       e.preventDefault(); const b = db.bills.find(x => x.id === document.getElementById('eb-bill-id').value); if (!b) return;
       b.items.forEach((oldIt, idx) => { const newIt = editingBillItems[idx], p = db.products.find(x => x.id === oldIt.prodId); if (p && newIt) p.stock = Math.max(0, Number(p.stock || 0) - (Number(newIt.qty || 0) - Number(oldIt.qty || 0))); });
@@ -3009,35 +3047,109 @@
 
     renderHeader();
     renderDashboard();
-    /* ---------- BULK WHATSAPP (PDF/IMAGE) ---------- */
-function shareSelectedBillsWhatsApp(mode) {
+    /* ---------- BULK WHATSAPP (REAL PDF & IMAGE FILE) ---------- */
+async function shareSelectedBillsWhatsApp(mode) {
   const selectedIds = Array.from(selectedBillIds || []);
   const selectedBills = (db.bills || []).filter(b => selectedIds.includes(b.id));
   if (!selectedBills.length) {
     return showToast('முதலில் குறைந்தது ஒரு பில்லைத் தேர்ந்தெடுக்கவும்!');
   }
 
-  let msg = `*Happy Enterprise - பில் விவரம்*\n`;
-  msg += `மொத்த பில்கள்: ${selectedBills.length}\n`;
-  msg += `------------------------\n`;
+  const tempDiv = document.createElement('div');
+  tempDiv.style.position = 'fixed';
+  tempDiv.style.left = '-9999px';
+  tempDiv.style.top = '0';
+  tempDiv.style.width = '400px';
+  tempDiv.style.padding = '16px';
+  tempDiv.style.background = '#ffffff';
+  tempDiv.style.color = '#111827';
+  tempDiv.style.fontFamily = 'sans-serif';
+
   let grandTotal = 0;
+  let rowsHtml = '';
   selectedBills.forEach((b, i) => {
     const amt = Number(b.grandTotal || b.total || 0);
     grandTotal += amt;
-    msg += `${i + 1}. ${b.billNo} - ${b.outletName || ''} : ₹${amt.toFixed(2)}\n`;
+    rowsHtml += `
+      <tr>
+        <td style="border:1px solid #cbd5e1; padding:6px;">${i + 1}</td>
+        <td style="border:1px solid #cbd5e1; padding:6px;">${b.billNo} - ${b.outletName || ''}</td>
+        <td style="border:1px solid #cbd5e1; padding:6px; text-align:right;">₹${amt.toFixed(2)}</td>
+      </tr>
+    `;
   });
-  msg += `------------------------\n`;
-  msg += `*மொத்த தொகை: ₹${grandTotal.toFixed(2)}*\n`;
-  msg += mode === 'pdf' ? '(PDF வடிவத்தில் அனுப்பப்பட்டது)' : '(Image வடிவத்தில் அனுப்பப்பட்டது)';
 
-  if (navigator.share) {
-    navigator.share({ title: 'Happy Enterprise Bills', text: msg }).catch(() => {
-      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
-    });
-  } else {
-    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  tempDiv.innerHTML = `
+    <div style="text-align:center; border-bottom:2px solid #1e3a8a; padding-bottom:8px; margin-bottom:10px;">
+      <h2 style="margin:0; color:#1e3a8a;">Happy Enterprise</h2>
+      <div style="font-size:12px; color:#475569;">Prop: Abuthahir • +91 9025714909</div>
+    </div>
+    <table style="width:100%; border-collapse:collapse; font-size:13px;">
+      <thead>
+        <tr style="background:#f1f5f9;">
+          <th style="border:1px solid #cbd5e1; padding:6px; text-align:left;">#</th>
+          <th style="border:1px solid #cbd5e1; padding:6px; text-align:left;">Bill No / கடை</th>
+          <th style="border:1px solid #cbd5e1; padding:6px; text-align:right;">தொகை</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+      <tfoot>
+        <tr style="background:#fef3c7; font-weight:bold;">
+          <td colspan="2" style="border:1px solid #cbd5e1; padding:6px; text-align:right;">மொத்த தொகை</td>
+          <td style="border:1px solid #cbd5e1; padding:6px; text-align:right;">₹${grandTotal.toFixed(2)}</td>
+        </tr>
+      </tfoot>
+    </table>
+    <div style="text-align:center; font-size:11px; color:#64748b; margin-top:10px;">மொத்த பில்கள்: ${selectedBills.length}</div>
+  `;
+
+  document.body.appendChild(tempDiv);
+
+  try {
+    showToast(mode === 'pdf' ? 'PDF தயாராகிறது...' : 'Image தயாராகிறது...');
+    const canvas = await html2canvas(tempDiv, { scale: 2, backgroundColor: '#ffffff' });
+    document.body.removeChild(tempDiv);
+
+    if (mode === 'image') {
+      canvas.toBlob(async (blob) => {
+        const file = new File([blob], 'HappyEnterprise_Bills.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'Happy Enterprise Bills' });
+        } else {
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          link.download = 'HappyEnterprise_Bills.png';
+          link.click();
+          showToast('Image டவுன்லோட் ஆனது! WhatsApp-இல் அனுப்பலாம்.');
+        }
+      }, 'image/png');
+    } else if (mode === 'pdf') {
+      const imgData = canvas.toDataURL('image/png');
+      const { jsPDF } = window.jspdf || {};
+      if (!jsPDF) {
+        return showToast('jsPDF லைப்ரரி கிடைக்கவில்லை!');
+      }
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pdfWidth = pdf.internal.pageSize.getWidth() - 20;
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      pdf.addImage(imgData, 'PNG', 10, 10, pdfWidth, pdfHeight);
+      const pdfBlob = pdf.output('blob');
+      const file = new File([pdfBlob], 'HappyEnterprise_Bills.pdf', { type: 'application/pdf' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Happy Enterprise Bills PDF' });
+      } else {
+        pdf.save('HappyEnterprise_Bills.pdf');
+        showToast('PDF டவுன்லோட் ஆனது! WhatsApp-இல் அனுப்பலாம்.');
+      }
+    }
+  } catch (err) {
+    if (tempDiv.parentNode) document.body.removeChild(tempDiv);
+    console.error(err);
+    showToast('பகிர்வதில் பிழை ஏற்பட்டுள்ளது.');
   }
 }
+
 /* ---------- ADD NEW ITEM TO EXISTING BILL (SAME BILL) ---------- */
 function addNewItemToEditBill(productId, qty) {
   if (!productId || !qty || qty <= 0) return;

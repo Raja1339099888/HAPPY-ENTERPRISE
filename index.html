@@ -669,6 +669,15 @@
           <button type="button" class="btn btn-gold btn-block btn-sm" id="btn-print-selected-bills">
             🖨 தேர்ந்தெடுத்த பில்களை பிரிண்ட் செய்
           </button>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+  <button type="button" class="btn btn-sm" style="background: #16a34a; color: #ffffff; border: none; padding: 10px; font-weight: 700;" onclick="shareSelectedBillsWhatsApp('pdf')">
+    📄 WhatsApp PDF
+  </button>
+  <button type="button" class="btn btn-sm" style="background: #0284c7; color: #ffffff; border: none; padding: 10px; font-weight: 700;" onclick="shareSelectedBillsWhatsApp('image')">
+    🖼️ WhatsApp Image
+  </button>
+</div>
+
         </div>
         <div id="bills-list"></div>
       </section>
@@ -2522,6 +2531,7 @@
                 <button type="button" class="btn btn-danger-soft btn-sm" onclick="openSalesReturnModal('${b.id}')">↩ சேல்ஸ் ரிட்டன்</button>
               <button type="button" class="btn btn-sm" style="background: #fef3c7; color: #b45309; border: 1px solid #fcd34d;" onclick="openEditBillModal('${b.id}')">✏️ Edit</button>
 
+
               </div>
             </div>
           </div>
@@ -3027,6 +3037,29 @@ function shareSelectedBillsWhatsApp(mode) {
   } else {
     window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
   }
+}
+/* ---------- ADD NEW ITEM TO EXISTING BILL (SAME BILL) ---------- */
+function addNewItemToEditBill(productId, qty) {
+  if (!productId || !qty || qty <= 0) return;
+  const p = (db.products || []).find(x => x.id === productId);
+  if (!p) return showToast('பொருள் கிடைக்கவில்லை!');
+
+  const existing = editingBillItems.find(it => it.productId === productId);
+  const rate = Number(p.rate || p.price || 0);
+  if (existing) {
+    existing.qty = Number(existing.qty || 0) + Number(qty);
+    existing.total = existing.qty * rate;
+  } else {
+    editingBillItems.push({
+      productId: p.id,
+      name: p.name,
+      qty: Number(qty),
+      rate: rate,
+      total: Number(qty) * rate
+    });
+  }
+  if (typeof renderEditBillItems === 'function') renderEditBillItems();
+  showToast(`${p.name} இந்த பில்லில் சேர்க்கப்பட்டது`);
 }
 
   </script>

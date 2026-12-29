@@ -3333,5 +3333,59 @@ renderBookingProducts = function() {
 };
 
   </script>
+  <!-- Happy Enterprise Firebase Live Sync இணைப்பு -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAM9-AZPmE7lTIByC4c29LRMOym3oQEzv0",
+    authDomain: "happy-enterprise-95d51.firebaseapp.com",
+    projectId: "happy-enterprise-95d51",
+    storageBucket: "happy-enterprise-95d51.firebasestorage.app",
+    messagingSenderId: "53632575328",
+    appId: "1:53632575328:web:efd3539c2788969d972005"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const fdb = getFirestore(app);
+  const syncDocRef = doc(fdb, "happy_enterprise", "main_db");
+
+  let isUpdatingFromCloud = false;
+
+  // 1. பில் அல்லது டேட்டா சேமிக்கும்போது Cloud-க்கு அனுப்பும் Function
+  window.saveAllToCloud = async function(data) {
+    if (isUpdatingFromCloud) return;
+    try {
+      await setDoc(syncDocRef, {
+        payload: JSON.stringify(data),
+        updatedAt: new Date().toISOString()
+      });
+      console.log("Cloud-ல் சேமிக்கப்பட்டது!");
+    } catch (e) {
+      console.error("Cloud சேமிப்பு பிழை:", e);
+    }
+  };
+
+  // 2. Cloud-ல் மாற்றம் நடந்தால் உடனே உங்கள் மொபைலில் Live-ஆக அப்டேட் செய்யும்
+  onSnapshot(syncDocRef, (snap) => {
+    if (snap.exists()) {
+      const cloudData = snap.data();
+      if (cloudData.payload) {
+        isUpdatingFromCloud = true;
+        try {
+          db = JSON.parse(cloudData.payload);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+          if (typeof renderHeader === 'function') renderHeader();
+          if (typeof renderDashboard === 'function') renderDashboard();
+        } catch (err) {
+          console.error("Cloud data parse error:", err);
+        }
+        isUpdatingFromCloud = false;
+      }
+    }
+  });
+</script>
+
 </body>
 </html>

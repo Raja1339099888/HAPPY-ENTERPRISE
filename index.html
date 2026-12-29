@@ -1775,6 +1775,8 @@
     function saveData() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
       catch (e) { showToast('Storage full! Remove large photos if needed.'); }
+      if (window.saveAllToCloud) window.saveAllToCloud(db);
+
       renderHeader();
     }
 

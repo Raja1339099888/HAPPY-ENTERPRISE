@@ -498,6 +498,90 @@
   <style id="dynamic-print-page"></style>
 </head>
 <body>
+  <!-- ==================== LOGIN GATE PAGE (BEFORE DASHBOARD) ==================== -->
+<div id="login-gate-overlay" style="position:fixed; inset:0; z-index:9999; background:linear-gradient(135deg,#1e3a8a 0%,#172554 100%); display:flex; align-items:center; justify-content:center; padding:16px; overflow-y:auto;">
+  <div style="width:100%; max-width:390px; background:#fff; border-radius:18px; padding:22px 18px; box-shadow:0 20px 50px rgba(0,0,0,0.4); border-top:5px solid #f59e0b;">
+    <div style="text-align:center; margin-bottom:16px;">
+      <div style="width:54px; height:54px; border-radius:14px; background:#1e3a8a; color:#f59e0b; font-size:24px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; margin-bottom:8px; border:2px solid #f59e0b;">HE</div>
+      <h2 style="margin:0; color:#1e3a8a; font-size:20px; font-weight:900;">Happy Enterprise</h2>
+      <div style="font-size:11.5px; color:#64748b; margin-top:2px;">Admin &amp; Staff Login Portal</div>
+    </div>
+
+    <!-- Login Form -->
+    <div id="lg-view-login">
+      <div class="form-group">
+        <label class="form-label">User Role (பதவி)</label>
+        <select id="lg-role-select" class="select" onchange="toggleLgStaffHint()">
+          <option value="ADMIN">Admin (உரிமையாளர்)</option>
+          <option value="STAFF">Staff (ஊழியர்)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" id="lg-username" class="input" placeholder="Username உள்ளிடவும்">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="lg-password" class="input" placeholder="Password உள்ளிடவும்">
+      </div>
+      <button type="button" class="btn btn-primary btn-block" style="padding:11px; font-size:14px; margin-top:6px;" onclick="submitLoginGate()">🔐 Login (உள்நுழை)</button>
+      <div style="display:flex; justify-content:space-between; margin-top:12px; font-size:11.5px;">
+        <a href="javascript:void(0)" onclick="showLgView('forgot')" style="color:#dc2626; font-weight:700; text-decoration:none;">Forgot Username / Password?</a>
+        <a href="javascript:void(0)" onclick="showLgView('manage')" style="color:#1e3a8a; font-weight:700; text-decoration:none;">Manage Staff</a>
+      </div>
+      <div id="lg-default-hint" style="margin-top:12px; background:#f8fafc; border:1px dashed #cbd5e1; padding:8px; border-radius:8px; font-size:10.5px; color:#475569; text-align:center;">
+        Default Admin: <strong>admin</strong> / <strong>1234</strong>
+      </div>
+    </div>
+
+    <!-- Forgot Password / Username with OTP -->
+    <div id="lg-view-forgot" style="display:none;">
+      <h3 style="font-size:14px; color:#dc2626; margin-bottom:10px;">🔑 OTP மூலம் மீட்டெடு (Reset)</h3>
+      <div class="form-group">
+        <label class="form-label">Company Mobile No அல்லது Email ID</label>
+        <input type="text" id="lg-reset-contact" class="input" placeholder="எ.கா. 9025714909 அல்லது email@gmail.com">
+      </div>
+      <button type="button" class="btn btn-gold btn-block btn-sm" style="margin-bottom:10px;" onclick="sendResetOtp()">📩 OTP அனுப்பு (Send OTP)</button>
+      <div id="lg-otp-step" style="display:none;">
+        <div class="form-group">
+          <label class="form-label">OTP Pin (உள்ளிடவும்)</label>
+          <input type="text" id="lg-otp-input" class="input" placeholder="4 இலக்க OTP">
+        </div>
+        <div class="form-group">
+          <label class="form-label">New Username</label>
+          <input type="text" id="lg-new-user" class="input" placeholder="புதிய Username">
+        </div>
+        <div class="form-group">
+          <label class="form-label">New Password</label>
+          <input type="password" id="lg-new-pass" class="input" placeholder="புதிய Password">
+        </div>
+        <button type="button" class="btn btn-success btn-block" onclick="verifyOtpAndReset()">✅ உறுதிப்படுத்து &amp; மாற்று</button>
+      </div>
+      <button type="button" class="btn btn-outline btn-block btn-sm" style="margin-top:10px;" onclick="showLgView('login')">← Back to Login</button>
+    </div>
+
+    <!-- Manage Staff (Add Staff 1, Staff 2... / Edit Username & Password) -->
+    <div id="lg-view-manage" style="display:none;">
+      <h3 style="font-size:14px; color:#1e3a8a; margin-bottom:8px;">👥 Admin &amp; Staff Accounts</h3>
+      <div style="font-size:10.5px; color:#64748b; margin-bottom:8px;">உறுதிப்படுத்த Admin Password தேவை:</div>
+      <input type="password" id="lg-admin-verify-pass" class="input" style="margin-bottom:8px;" placeholder="Admin Password உள்ளிடவும்">
+      <div id="lg-accounts-list" style="max-height:170px; overflow-y:auto; margin-bottom:10px;"></div>
+      <div style="background:#f1f5f9; padding:9px; border-radius:10px; border:1px solid #cbd5e1;">
+        <div style="font-size:11px; font-weight:800; margin-bottom:5px; color:#1e3a8a;">+ புதிய Staff உருவாக்கு (Add Staff)</div>
+        <div style="display:flex; gap:5px; margin-bottom:5px;">
+          <input type="text" id="lg-add-name" class="input" style="padding:6px; font-size:12px;" placeholder="பெயர் (Staff 1)">
+          <input type="text" id="lg-add-user" class="input" style="padding:6px; font-size:12px;" placeholder="Username">
+        </div>
+        <div style="display:flex; gap:5px;">
+          <input type="password" id="lg-add-pass" class="input" style="padding:6px; font-size:12px;" placeholder="Password">
+          <button type="button" class="btn btn-success btn-sm" onclick="addStaffAccount()">+ சேர்</button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-outline btn-block btn-sm" style="margin-top:10px;" onclick="showLgView('login')">← Back to Login</button>
+    </div>
+  </div>
+</div>
+
   <div class="app-shell">
     <!-- Sticky Top Header: 'H' button BEFORE Company Name -->
     <header class="app-header">
@@ -3072,6 +3156,180 @@
     renderHeader();
     applyRoleUI();
     renderDashboard();
+    /* ==================== LOGIN GATE, MULTI-STAFF & OTP RESET ==================== */
+const AUTH_STORAGE_KEY = 'he_auth_accounts_v1';
+let generatedOtpPin = null;
+
+function getAuthAccounts() {
+  try {
+    const saved = localStorage.getItem(AUTH_STORAGE_KEY);
+    if (saved) return JSON.parse(saved);
+  } catch (e) {}
+  return {
+    admin: { name: 'Admin', username: 'admin', password: '1234', role: 'ADMIN' },
+    staff: [
+      { id: 'stf_1', name: 'Staff 1', username: 'staff1', password: '1111', role: 'STAFF' }
+    ]
+  };
+}
+
+function saveAuthAccounts(data) {
+  localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(data));
+}
+
+function showLgView(view) {
+  document.getElementById('lg-view-login').style.display = view === 'login' ? 'block' : 'none';
+  document.getElementById('lg-view-forgot').style.display = view === 'forgot' ? 'block' : 'none';
+  document.getElementById('lg-view-manage').style.display = view === 'manage' ? 'block' : 'none';
+  if (view === 'manage') renderLgAccountsList();
+}
+
+function toggleLgStaffHint() {
+  const role = document.getElementById('lg-role-select').value;
+  document.getElementById('lg-default-hint').innerHTML = role === 'ADMIN'
+    ? 'Default Admin: <strong>admin</strong> / <strong>1234</strong>'
+    : 'Default Staff 1: <strong>staff1</strong> / <strong>1111</strong>';
+}
+
+function submitLoginGate() {
+  const role = document.getElementById('lg-role-select').value;
+  const u = document.getElementById('lg-username').value.trim();
+  const p = document.getElementById('lg-password').value.trim();
+  const auth = getAuthAccounts();
+
+  let matched = null;
+  if (role === 'ADMIN' && u === auth.admin.username && p === auth.admin.password) {
+    matched = auth.admin;
+  } else if (role === 'STAFF') {
+    matched = auth.staff.find(s => s.username === u && s.password === p);
+  }
+
+  if (!matched) {
+    showToast('Username அல்லது Password தவறு!');
+    return;
+  }
+
+  sessionStorage.setItem('he_logged_in_user', JSON.stringify(matched));
+  document.getElementById('login-gate-overlay').style.display = 'none';
+  showToast(`வணக்கம் ${matched.name}! உள்நுழைந்தது ✅`);
+}
+
+function sendResetOtp() {
+  const contact = document.getElementById('lg-reset-contact').value.trim();
+  const compPhone = (db.company && db.company.phone ? db.company.phone.replace(/\D/g, '') : '9025714909');
+  const compEmail = (db.company && db.company.email ? db.company.email.toLowerCase() : '');
+
+  const cleanInput = contact.replace(/\D/g, '');
+  const isPhoneMatch = cleanInput.length >= 10 && compPhone.endsWith(cleanInput.slice(-10));
+  const isEmailMatch = compEmail && contact.toLowerCase() === compEmail;
+
+  if (!isPhoneMatch && !isEmailMatch && contact !== '9025714909') {
+    showToast('கம்பெனியின் சரியான Mobile No அல்லது Email ID உள்ளிடவும்!');
+    return;
+  }
+
+  generatedOtpPin = String(Math.floor(1000 + Math.random() * 9000));
+  document.getElementById('lg-otp-step').style.display = 'block';
+  alert(`Happy Enterprise OTP Pin: ${generatedOtpPin}\n(உங்கள் பாதுகாப்புக்காக இந்த OTP-ஐ யாருக்கும் பகிர வேண்டாம்)`);
+}
+
+function verifyOtpAndReset() {
+  const otp = document.getElementById('lg-otp-input').value.trim();
+  const newUser = document.getElementById('lg-new-user').value.trim();
+  const newPass = document.getElementById('lg-new-pass').value.trim();
+
+  if (!generatedOtpPin || otp !== generatedOtpPin) {
+    showToast('தவறான OTP Pin!');
+    return;
+  }
+  if (!newUser || !newPass) {
+    showToast('புதிய Username மற்றும் Password உள்ளிடவும்!');
+    return;
+  }
+
+  const auth = getAuthAccounts();
+  auth.admin.username = newUser;
+  auth.admin.password = newPass;
+  saveAuthAccounts(auth);
+  generatedOtpPin = null;
+
+  showToast('Username & Password மாற்றப்பட்டது ✅');
+  document.getElementById('lg-otp-step').style.display = 'none';
+  document.getElementById('lg-username').value = newUser;
+  document.getElementById('lg-password').value = '';
+  showLgView('login');
+}
+
+function renderLgAccountsList() {
+  const auth = getAuthAccounts();
+  const listEl = document.getElementById('lg-accounts-list');
+  let html = `<div style="background:#eff6ff; border:1px solid #bfdbfe; padding:7px 9px; border-radius:8px; margin-bottom:5px; font-size:11.5px;">
+    <strong>Admin</strong> — ID: ${auth.admin.username}
+  </div>`;
+  html += auth.staff.map((s, idx) => `
+    <div style="background:#fff; border:1px solid #e2e8f0; padding:7px 9px; border-radius:8px; margin-bottom:5px; display:flex; justify-content:space-between; align-items:center; font-size:11.5px;">
+      <div><strong>${s.name}</strong> — ID: ${s.username}</div>
+      <button type="button" class="btn btn-danger-soft btn-sm" style="padding:2px 6px;" onclick="removeStaffAccount(${idx})">✕</button>
+    </div>`).join('');
+  listEl.innerHTML = html;
+}
+
+function addStaffAccount() {
+  const auth = getAuthAccounts();
+  const verifyPass = document.getElementById('lg-admin-verify-pass').value.trim();
+  if (verifyPass !== auth.admin.password) {
+    showToast('Admin Password தவறு!');
+    return;
+  }
+  const name = document.getElementById('lg-add-name').value.trim();
+  const username = document.getElementById('lg-add-user').value.trim();
+  const password = document.getElementById('lg-add-pass').value.trim();
+  if (!name || !username || !password) {
+    showToast('அனைத்து விவரங்களையும் நிரப்பவும்!');
+    return;
+  }
+  auth.staff.push({ id: 'stf_' + Date.now(), name, username, password, role: 'STAFF' });
+  saveAuthAccounts(auth);
+  document.getElementById('lg-add-name').value = '';
+  document.getElementById('lg-add-user').value = '';
+  document.getElementById('lg-add-pass').value = '';
+  renderLgAccountsList();
+  showToast(`${name} உருவாக்கப்பட்டது ✅`);
+}
+
+function removeStaffAccount(idx) {
+  const auth = getAuthAccounts();
+  const verifyPass = document.getElementById('lg-admin-verify-pass').value.trim();
+  if (verifyPass !== auth.admin.password) {
+    showToast('நீக்க Admin Password தேவை!');
+    return;
+  }
+  auth.staff.splice(idx, 1);
+  saveAuthAccounts(auth);
+  renderLgAccountsList();
+  showToast('Staff நீக்கப்பட்டது ✅');
+}
+
+/* ==================== BILLING: REMOVE "அனைத்தும்" OPTION ==================== */
+const _origRenderBookingProducts = renderBookingProducts;
+renderBookingProducts = function() {
+  const comps = [...new Set(db.products.map(p => p.company).filter(Boolean))];
+  if (comps.length && (!activeBookingCompany || activeBookingCompany === 'ALL')) {
+    activeBookingCompany = comps[0];
+  }
+  _origRenderBookingProducts();
+  const filterBar = document.getElementById('booking-company-filter');
+  if (filterBar) {
+    filterBar.innerHTML = comps.map(c =>
+      `<button type="button" class="pill ${activeBookingCompany === c ? 'active' : ''}" data-c="${c}">${c}</button>`
+    ).join('');
+    filterBar.querySelectorAll('.pill').forEach(p => p.addEventListener('click', () => {
+      activeBookingCompany = p.dataset.c;
+      renderBookingProducts();
+    }));
+  }
+};
+
   </script>
 </body>
 </html>

@@ -73,6 +73,15 @@
       background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.35);
       padding: 5px 8px; border-radius: 8px; font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
+    .hdr-logout-btn {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #dc2626; color: #fff; border: 1.5px solid rgba(255, 255, 255, 0.8);
+      font-size: 13px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0; line-height: 1;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.24);
+    }
+    .hdr-logout-btn:active { transform: scale(0.92); background: #b91c1c; }
 
     /* Main View */
     .main-view { padding: 11px 12px; }
@@ -265,6 +274,65 @@
     .segmented-4 button { border: none; background: transparent; padding: 7px 2px; border-radius: 9px; font-size: 9.5px; font-weight: 700; color: var(--muted); cursor: pointer; line-height: 1.15; }
     .segmented-4 button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
 
+    .segmented-5 { display: grid; grid-template-columns: repeat(5, 1fr); background: #e2e8f0; padding: 4px; border-radius: 12px; gap: 2px; margin-bottom: 10px; }
+    .segmented-5 button { border: none; background: transparent; padding: 6px 2px; border-radius: 9px; font-size: 8.8px; font-weight: 700; color: var(--muted); cursor: pointer; line-height: 1.15; }
+    .segmented-5 button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+    .segmented-2 { display: grid; grid-template-columns: repeat(2, 1fr); background: #e2e8f0; padding: 4px; border-radius: 12px; gap: 4px; margin-bottom: 10px; }
+    .segmented-2 button { border: none; background: transparent; padding: 8px 6px; border-radius: 9px; font-size: 11.5px; font-weight: 800; color: var(--muted); cursor: pointer; }
+    .segmented-2 button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+    /* Staff Filter Dropdown on Bills Page */
+    .staff-filter-menu {
+      position: absolute; top: 100%; left: 0; z-index: 80;
+      min-width: 190px; max-height: 240px; overflow-y: auto;
+      background: #fff; border: 1.5px solid var(--primary); border-radius: 12px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.2); padding: 5px; margin-top: 4px;
+    }
+    .staff-filter-opt {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; border: none; background: transparent; border-radius: 8px;
+      font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; text-align: left;
+      font-family: inherit;
+    }
+    .staff-filter-opt:hover, .staff-filter-opt:active { background: var(--primary-light); color: var(--primary); }
+    .staff-filter-opt.active { background: var(--primary); color: #fff; }
+
+    /* Expense Monthly Calendar */
+    .exp-cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 10px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+    .exp-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+    .exp-cal-cell {
+      min-height: 52px; border: 1px solid var(--border); border-radius: 8px;
+      background: #fff; padding: 3px 2px; display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-start; cursor: pointer; user-select: none;
+      position: relative; transition: border-color 0.12s, background 0.12s;
+    }
+    .exp-cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .exp-cal-cell.today { border: 2px solid var(--primary); background: #eff6ff; }
+    .exp-cal-cell.has-expense { background: #fef2f2; border-color: #fca5a5; }
+    .exp-cal-cell.today.has-expense { border: 2px solid var(--primary); background: #fff7ed; }
+    .exp-cal-cell.selected { box-shadow: 0 0 0 2px var(--gold); }
+    .exp-day-num { font-size: 11px; font-weight: 800; color: var(--text); line-height: 1.1; }
+    .exp-day-amt { font-size: 8.5px; font-weight: 900; color: var(--danger); margin-top: 3px; word-break: break-all; text-align: center; line-height: 1.1; }
+    .exp-day-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold-dark); margin-top: 2px; }
+
+    /* Profit / Loss Card */
+    .pnl-formula-box { background: #fff; border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 12px; margin-bottom: 10px; box-shadow: var(--shadow); }
+    .pnl-line { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; font-size: 12.5px; border-bottom: 1px dashed #e2e8f0; }
+    .pnl-line:last-child { border-bottom: none; }
+    .pnl-line.subtotal { font-weight: 800; background: #f8fafc; padding: 6px 8px; border-radius: 7px; border-bottom: none; margin: 4px 0; }
+    .pnl-result-card { border-radius: 14px; padding: 13px 14px; text-align: center; margin: 8px 0 10px; border: 2px solid; }
+    .pnl-result-card.profit { background: #ecfdf5; border-color: var(--success); color: #065f46; }
+    .pnl-result-card.loss { background: #fef2f2; border-color: var(--danger); color: #991b1b; }
+    .pnl-result-val { font-size: 24px; font-weight: 900; margin-top: 2px; }
+
+    /* Sales Analytics Comparison Bar */
+    .cmp-bars { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+    .cmp-bar-row { display: flex; align-items: center; gap: 5px; font-size: 9px; color: var(--muted); }
+    .cmp-track { flex: 1; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .cmp-fill-past { height: 100%; background: #94a3b8; border-radius: 999px; }
+    .cmp-fill-curr { height: 100%; background: var(--primary); border-radius: 999px; }
+
     /* Brand-wise Progress Bars */
     .target-chart-wrap { display: flex; flex-direction: column; gap: 9px; margin-top: 8px; }
     .bar-row { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
@@ -344,19 +412,6 @@
     .nav-btn .nav-label { font-size: 8px; font-weight: 700; line-height: 1.1; text-align: center; }
     .nav-btn.active { color: var(--primary); background: #eff6ff; border-top: 3px solid var(--gold); }
 
-    /* Circular Floating AI Button (Dashboard Only) */
-    .ai-fab {
-      position: fixed; bottom: 76px; right: 16px; z-index: 55;
-      width: 52px; height: 52px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-      color: var(--gold); border: 2.5px solid var(--gold);
-      font-size: 15px; font-weight: 900; letter-spacing: 0.5px;
-      box-shadow: 0 6px 18px rgba(30, 58, 138, 0.38);
-      cursor: pointer; display: none; align-items: center; justify-content: center;
-      font-family: inherit;
-    }
-    .ai-fab.visible { display: flex; }
-    .ai-fab:active { transform: scale(0.93); }
 
     /* Modals */
     .modal-overlay {
@@ -386,14 +441,19 @@
     }
     .paper-btn:active { background: var(--primary-light); border-color: var(--primary); }
 
-    /* Pure Black & White A5 Full-Square Connected Invoice — CASH INVOICE, Company Left, Shop Right, Multi-page */
+    /* Pure Black & White A5 Portrait Full-Square Connected Invoice — TAX INVOICE */
     .bw-invoice {
-      width: 100%; max-width: 100%; box-sizing: border-box;
+      width: 100%; max-width: 148mm; box-sizing: border-box;
       border: 2px solid #000 !important; padding: 0; background: #fff; color: #000;
-      font-size: 11px; overflow: hidden; margin-bottom: 10px;
+      font-size: 10.5px; overflow: hidden; margin: 0 auto 10px;
+      display: flex; flex-direction: column;
     }
+    .bw-invoice.a5-capture {
+      min-height: 760px;
+    }
+    .bw-bottom-block { margin-top: auto; }
     .bw-top-strip {
-      text-align: center; font-weight: 900; font-size: 12px; letter-spacing: 0.8px;
+      text-align: center; font-weight: 900; font-size: 12.5px; letter-spacing: 1px;
       border-bottom: 1.5px solid #000; padding: 5px 8px; margin: 0; text-transform: uppercase;
     }
     .bw-header-grid {
@@ -411,7 +471,7 @@
     .bw-company-name { font-size: 13.5px; font-weight: 900; text-transform: uppercase; line-height: 1.2; }
     .bw-inv-table {
       width: 100%; border-collapse: collapse; table-layout: fixed;
-      margin: 0; font-size: 8.8px;
+      margin: 0; font-size: 8.5px;
       border-bottom: 1.5px solid #000;
     }
     .bw-inv-table th {
@@ -419,7 +479,7 @@
       border-right: 1px solid #000;
       border-bottom: 1.5px solid #000;
       border-top: none;
-      padding: 5px 3px; color: #000;
+      padding: 5px 2px; color: #000;
       background: #fff; font-weight: 800; text-align: center;
       word-break: break-word; overflow-wrap: anywhere;
     }
@@ -474,13 +534,14 @@
       body.print-bill-a5 #batch-print-area { display: none !important; }
       body.print-bill-a5 .modal-overlay.open { position: static !important; background: transparent !important; display: block !important; }
       body.print-bill-a5 .modal-sheet { max-height: none !important; box-shadow: none !important; padding: 0 !important; max-width: 100% !important; }
-      body.print-bill-a5 .bw-invoice { border: 2px solid #000 !important; font-size: 11px !important; page-break-after: always; break-after: page; }
+      body.print-bill-a5 .bw-invoice { border: 2px solid #000 !important; font-size: 10px !important; width: 100% !important; max-width: 148mm !important; min-height: 192mm; page-break-after: always; break-after: page; }
       body.print-bill-a5 .bw-invoice:last-child { page-break-after: auto; break-after: auto; }
 
       body.print-batch-a5 .main-view,
       body.print-batch-a5 .modal-overlay { display: none !important; }
       body.print-batch-a5 #batch-print-area { display: block !important; }
       body.print-batch-a5 .batch-page { page-break-after: always; break-after: page; margin-bottom: 10px; }
+      body.print-batch-a5 .batch-page .bw-invoice { min-height: 192mm; width: 100% !important; max-width: 148mm !important; }
       body.print-batch-a5 .batch-page:last-child { page-break-after: auto; break-after: auto; }
 
       body.print-report-a4 .modal-overlay,
@@ -596,6 +657,7 @@
         <span class="badge badge-gold" id="hdr-role-badge" style="cursor:pointer;" onclick="openModal('modal-login')">Admin</span>
         <button type="button" class="hdr-btn" id="btn-open-settings">⚙️</button>
         <button type="button" class="hdr-btn" id="btn-open-wifi">🖨</button>
+        <button type="button" class="hdr-logout-btn" id="btn-header-logout" title="Logout / Exit" aria-label="Logout" onclick="logoutAndExit()">⏻</button>
       </div>
     </header>
 
@@ -721,13 +783,14 @@
 
       <!-- TAB 4: பில்கள் -->
       <section id="view-bills" class="view-section">
-        <div class="no-print" style="margin-bottom:8px;">
+        <div class="no-print" style="margin-bottom:8px; position:relative;">
           <div class="pills" id="bills-date-presets" style="margin-bottom:0;">
-            <button type="button" class="pill active" data-range="all">அனைத்தும்</button>
+            <button type="button" class="pill active" data-range="all" id="btn-bills-all-pill">அனைத்தும் ▾</button>
             <button type="button" class="pill" data-range="today">இன்று</button>
             <button type="button" class="pill" data-range="yesterday">நேற்று</button>
             <button type="button" class="pill" data-range="returns">↩ சேல்ஸ் ரிட்டன்</button>
           </div>
+          <div id="bills-staff-dropdown" class="staff-filter-menu no-print" style="display:none;"></div>
         </div>
         <div class="toolbar no-print">
           <div class="form-row">
@@ -800,11 +863,12 @@
 
       <!-- TAB 6: ரிப்போர்ட் -->
       <section id="view-reports" class="view-section">
-        <div class="segmented-4 no-print">
+        <div class="segmented-5 no-print">
           <button type="button" id="rep-tab-stock" class="active">📦 Closing<br>Stock</button>
           <button type="button" id="rep-tab-outstanding">💰 Out-<br>standing</button>
           <button type="button" id="rep-tab-collection">📋 Collect.<br>Sheet</button>
           <button type="button" id="rep-tab-customersales">👥 Customer<br>Sales</button>
+          <button type="button" id="rep-tab-pnl">💹 Profit<br>/ Loss</button>
         </div>
 
         <!-- 6A: Closing Stock Report -->
@@ -961,6 +1025,80 @@
           </div>
         </div>
 
+        <!-- 6E: Profit or Loss Report -->
+        <div id="rep-view-pnl" style="display:none;">
+          <div class="card no-print">
+            <div class="form-row" style="align-items:flex-end;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="pnl-month-picker">மாதம் தேர்வு (Select Month)</label>
+                <input type="month" id="pnl-month-picker" class="input">
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-pnl-current-month" style="height:38px;">இந்த மாதம்</button>
+            </div>
+          </div>
+
+          <div style="text-align:center; margin-bottom:8px;">
+            <div class="card-title" style="color:var(--primary); font-size:15px;">PROFIT OR LOSS REPORT</div>
+            <div class="meta-text" id="pnl-header-meta">—</div>
+          </div>
+
+          <div id="pnl-result-card" class="pnl-result-card profit">
+            <div style="font-size:11px; font-weight:800; letter-spacing:0.6px;" id="pnl-result-label">NET PROFIT (லாபம்)</div>
+            <div class="pnl-result-val" id="pnl-net-value">₹0.00</div>
+          </div>
+
+          <div class="pnl-formula-box">
+            <div class="pnl-line">
+              <span>Sales Rate Total (மொத்த விற்பனை)</span>
+              <strong style="color:var(--primary);" id="pnl-sales-total">₹0.00</strong>
+            </div>
+            <div class="pnl-line">
+              <span>− Purchase Rate Total (கொள்முதல்)</span>
+              <strong style="color:var(--danger);" id="pnl-purchase-total">₹0.00</strong>
+            </div>
+            <div class="pnl-line subtotal">
+              <span>= Gross Margin (மொத்த வித்தியாசம்)</span>
+              <strong id="pnl-gross-margin">₹0.00</strong>
+            </div>
+            <div class="pnl-line">
+              <span>− Monthly Expenses (மாதச் செலவு)</span>
+              <strong style="color:var(--danger);" id="pnl-expense-total">₹0.00</strong>
+            </div>
+            <div class="pnl-line" style="flex-wrap:wrap; gap:6px;">
+              <span>+ Secondary Claims / Incentives (₹)</span>
+              <div style="display:flex; gap:5px; align-items:center;" class="no-print">
+                <input type="number" step="0.01" min="0" id="pnl-claims-input" class="input" style="width:110px; padding:5px 7px; font-size:12.5px; text-align:right; font-weight:800;" placeholder="0">
+                <button type="button" class="btn btn-success btn-sm" id="btn-pnl-save-claims">💾 சேமி</button>
+              </div>
+              <strong id="pnl-claims-display" style="color:var(--success); display:none;">₹0.00</strong>
+            </div>
+            <div class="pnl-line subtotal" style="background:#eff6ff; border:1px solid #bfdbfe;">
+              <span><strong>= Net Profit / Loss</strong></span>
+              <strong id="pnl-net-line" style="font-size:14px;">₹0.00</strong>
+            </div>
+          </div>
+
+          <div class="toolbar-row no-print" style="margin-bottom:9px;">
+            <button type="button" class="btn btn-primary" style="flex:1;" onclick="printA4Report()">🖨 Print</button>
+            <button type="button" class="btn btn-success" style="flex:1;" id="btn-wa-pnl">💬 WhatsApp</button>
+          </div>
+
+          <div style="font-size:11.5px; font-weight:800; color:var(--primary-dark); margin-bottom:5px;">பொருள் வாரியான லாப விவரம் (Product-wise Margin)</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>பொருள் / பிராண்ட்</th>
+                  <th class="text-right">Sales ₹</th>
+                  <th class="text-right">Pur. ₹</th>
+                  <th class="text-right">Margin ₹</th>
+                </tr>
+              </thead>
+              <tbody id="pnl-items-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="toolbar-row no-print" style="margin-top:6px;">
           <button type="button" class="btn btn-outline btn-sm" style="flex:1;" id="btn-export-backup">💾 Backup JSON</button>
           <label class="btn btn-outline btn-sm" style="flex:1; cursor:pointer; margin:0;">
@@ -998,8 +1136,6 @@
       <button type="button" class="nav-btn" data-tab="reports"><span class="nav-icon">📊</span><span class="nav-label">ரிப்போர்ட்<br>Reports</span></button>
     </nav>
 
-    <!-- Circular Floating AI Assistant Button (Dashboard Only) -->
-    <button type="button" class="ai-fab visible no-print" id="btn-open-ai" aria-label="AI Assistant">AI</button>
   </div>
 
   <!-- RIGHT-SIDE SLIDING DRAWER ('H') -->
@@ -1028,6 +1164,14 @@
         </button>
         <button type="button" class="drawer-menu-btn" onclick="closeDrawer(); openGstFilingModal();">
           <span>4. GST FILING REPORT</span>
+          <span class="d-arrow">›</span>
+        </button>
+        <button type="button" class="drawer-menu-btn" onclick="closeDrawer(); openExpenseModal();">
+          <span>5. Expense (செலவுக் குறிப்பு)</span>
+          <span class="d-arrow">›</span>
+        </button>
+        <button type="button" class="drawer-menu-btn" onclick="closeDrawer(); openSalesAnalyticsModal();">
+          <span>6. Sales (விற்பனை பகுப்பாய்வு)</span>
           <span class="d-arrow">›</span>
         </button>
         <button type="button" class="drawer-menu-btn" style="background:#eff6ff; border-color:var(--primary);" onclick="closeDrawer(); openModal('modal-login');">
@@ -1076,8 +1220,12 @@
             <span>📋 Collection Sheet</span>
             <span class="d-arrow">›</span>
           </button>
-          <button type="button" class="drawer-menu-btn" style="margin-bottom:0;" onclick="openReportsSub('customersales'); closeDrawer();">
+          <button type="button" class="drawer-menu-btn" onclick="openReportsSub('customersales'); closeDrawer();">
             <span>👥 Customer Sales</span>
+            <span class="d-arrow">›</span>
+          </button>
+          <button type="button" class="drawer-menu-btn" style="margin-bottom:0;" onclick="openReportsSub('pnl'); closeDrawer();">
+            <span>💹 Profit or Loss</span>
             <span class="d-arrow">›</span>
           </button>
         </div>
@@ -1488,17 +1636,36 @@
     </div>
   </div>
 
-  <!-- Receipt Preview Modal (Pure B&W A5 Portrait) -->
+  <!-- Receipt Preview Modal (Pure B&W A5 Portrait TAX INVOICE) -->
   <div id="modal-receipt" class="modal-overlay">
     <div class="modal-sheet">
       <div class="modal-head no-print">
-        <div class="modal-title">🧾 A5 Cash Invoice Preview</div>
+        <div class="modal-title">🧾 A5 Portrait Tax Invoice Preview</div>
         <button type="button" class="modal-close" data-close="modal-receipt">×</button>
       </div>
       <div id="receipt-content"></div>
+      <div class="toolbar-row no-print" style="margin-top:10px; gap:6px;">
+        <button type="button" class="btn btn-primary btn-sm" style="flex:1; padding:10px 6px;" onclick="printA5Bill()">🖨 Print</button>
+        <button type="button" class="btn btn-gold btn-sm" style="flex:1.1; padding:10px 6px;" id="btn-img-preview-receipt" onclick="openBillImagePreview()">🖼 Image Preview</button>
+        <button type="button" class="btn btn-success btn-sm" style="flex:1; padding:10px 6px;" id="btn-wa-receipt">💬 WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- A5 Portrait Tax Invoice Image Preview Modal -->
+  <div id="modal-bill-image-preview" class="modal-overlay" onclick="if(event.target===this) closeModal('modal-bill-image-preview')">
+    <div class="modal-sheet" style="max-height:95vh;">
+      <div class="modal-head no-print">
+        <div class="modal-title">🖼 Tax Invoice Image Preview (A5 Portrait)</div>
+        <button type="button" class="modal-close" data-close="modal-bill-image-preview">×</button>
+      </div>
+      <div id="bill-img-preview-status" class="meta-text" style="text-align:center; margin-bottom:8px;">Image தயாராகிறது...</div>
+      <div style="text-align:center; background:#e2e8f0; border-radius:10px; padding:8px; max-height:62vh; overflow:auto;">
+        <img id="bill-img-preview-el" src="" alt="A5 Portrait Tax Invoice" style="max-width:100%; height:auto; background:#fff; border:1px solid #94a3b8; border-radius:4px; display:none; margin:0 auto;">
+      </div>
       <div class="toolbar-row no-print" style="margin-top:10px;">
-        <button type="button" class="btn btn-primary" style="flex:1;" onclick="printA5Bill()">🖨 Print</button>
-        <button type="button" class="btn btn-success" style="flex:1;" id="btn-wa-receipt">💬 WhatsApp</button>
+        <button type="button" class="btn btn-outline" style="flex:1;" id="btn-bill-img-download" onclick="downloadPreviewedBillImage()">⬇ Download PNG</button>
+        <button type="button" class="btn btn-success" style="flex:1;" id="btn-bill-img-share" onclick="sharePreviewedBillImage()">💬 Share (WhatsApp)</button>
       </div>
     </div>
   </div>
@@ -1679,11 +1846,154 @@
       <div class="paper-grid">
         <button type="button" class="paper-btn" onclick="executePrintWithSize('A4 portrait','10mm')">A4 Portrait<br><span class="meta-text">நேர் (210×297 mm)</span></button>
         <button type="button" class="paper-btn" onclick="executePrintWithSize('A4 landscape','10mm')">A4 Landscape<br><span class="meta-text">கிடைமட்டம்</span></button>
-        <button type="button" class="paper-btn" onclick="executePrintWithSize('A5 portrait','6mm')">A5 Portrait<br><span class="meta-text">நேர் (148×210 mm)</span></button>
+        <button type="button" class="paper-btn" style="border-color:var(--gold); background:#fffbeb;" onclick="executePrintWithSize('A5 portrait','6mm')">A5 Portrait ★<br><span class="meta-text">Tax Invoice (148×210 mm)</span></button>
         <button type="button" class="paper-btn" onclick="executePrintWithSize('A5 landscape','6mm')">A5 Landscape<br><span class="meta-text">கிடைமட்டம்</span></button>
         <button type="button" class="paper-btn" onclick="executePrintWithSize('A3 portrait','12mm')">A3 Portrait<br><span class="meta-text">நேர் (297×420 mm)</span></button>
         <button type="button" class="paper-btn" onclick="executePrintWithSize('A3 landscape','12mm')">A3 Landscape<br><span class="meta-text">கிடைமட்டம்</span></button>
       </div>
+    </div>
+  </div>
+
+  <!-- 5. Expense Calendar Modal (under H Menu) -->
+  <div id="modal-expense" class="modal-overlay">
+    <div class="modal-sheet" style="max-height:95vh;">
+      <div class="modal-head">
+        <div class="modal-title">💸 5. Expense Calendar (செலவுக் குறிப்பு)</div>
+        <button type="button" class="modal-close" data-close="modal-expense">×</button>
+      </div>
+      <div class="card" style="padding:9px; margin-bottom:9px;">
+        <div style="display:flex; gap:6px; align-items:center; margin-bottom:7px;">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-exp-prev-month">‹</button>
+          <input type="month" id="exp-month-picker" class="input" style="flex:1; padding:7px 9px; font-weight:800;">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-exp-next-month">›</button>
+          <button type="button" class="btn btn-primary-soft btn-sm" id="btn-exp-today-month">இன்று</button>
+        </div>
+        <div class="form-row" style="align-items:center;">
+          <div style="font-size:10.5px; color:var(--muted); font-weight:700;">தேதிக்குச் செல்ல (Jump Date):</div>
+          <input type="date" id="exp-date-jump" class="input" style="padding:6px 8px; font-size:12px;">
+        </div>
+      </div>
+
+      <div class="kpi-grid" style="grid-template-columns:1fr 1fr; margin-bottom:8px;">
+        <div class="kpi-card red-top"><div class="kpi-label">மாத மொத்த செலவு</div><div class="kpi-val red" id="exp-month-total">₹0.00</div></div>
+        <div class="kpi-card gold-top"><div class="kpi-label">பதிவான நாட்கள்</div><div class="kpi-val gold" id="exp-month-days">0</div></div>
+      </div>
+
+      <div class="meta-text" style="text-align:center; font-weight:700; color:var(--primary); margin-bottom:6px;">
+        👆 Double-tap any date to add / edit daily expense notes
+      </div>
+
+      <div class="exp-cal-weekdays">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+      <div id="exp-calendar-grid" class="exp-cal-grid" style="margin-bottom:10px;"></div>
+
+      <div style="font-size:11.5px; font-weight:800; color:var(--primary-dark); margin-bottom:5px;">இந்த மாத செலவுப் பட்டியல்</div>
+      <div id="exp-month-list" style="max-height:24vh; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Daily Expense Notepad Modal -->
+  <div id="modal-expense-note" class="modal-overlay" style="z-index:160;">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title" id="exp-note-title">📝 செலவுக் குறிப்பு</div>
+        <button type="button" class="modal-close" data-close="modal-expense-note">×</button>
+      </div>
+      <input type="hidden" id="exp-note-date">
+      <div class="form-group">
+        <label class="form-label" for="exp-note-amount">மொத்த செலவுத் தொகை (Amount ₹)</label>
+        <input type="number" step="0.01" min="0" id="exp-note-amount" class="input" placeholder="0.00" style="font-size:16px; font-weight:800; color:var(--danger);">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="exp-note-text">தினசரி செலவு விவரக் குறிப்பு (Daily Notes)</label>
+        <textarea id="exp-note-text" class="textarea" rows="6" placeholder="எ.கா.&#10;பெட்ரோல்: 250&#10;டீ & டிபன்: 120&#10;லாரி வாடகை: 500"></textarea>
+      </div>
+      <div class="toolbar-row" style="margin-top:8px;">
+        <button type="button" class="btn btn-danger-soft btn-sm" id="btn-exp-note-delete" style="flex:0.7;">🗑 Clear</button>
+        <button type="button" class="btn btn-outline btn-sm" style="flex:0.7;" data-close="modal-expense-note">Cancel</button>
+        <button type="button" class="btn btn-success btn-sm" style="flex:1.4;" id="btn-exp-note-save">💾 சேமி (Save)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Sales Analytics Modal (under H Menu) -->
+  <div id="modal-sales-analytics" class="modal-overlay">
+    <div class="modal-sheet" style="max-height:95vh;">
+      <div class="modal-head">
+        <div class="modal-title">📈 6. Sales Analytics (விற்பனை பகுப்பாய்வு)</div>
+        <button type="button" class="modal-close" data-close="modal-sales-analytics">×</button>
+      </div>
+
+      <div class="card" style="padding:9px; margin-bottom:9px;">
+        <div class="form-row" style="align-items:flex-end;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="sa-month-picker">மாதம் தேர்வு (Month)</label>
+            <input type="month" id="sa-month-picker" class="input" style="padding:7px 9px; font-weight:800;">
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-sa-this-month" style="height:36px;">இந்த மாதம்</button>
+        </div>
+      </div>
+
+      <div class="segmented-2">
+        <button type="button" id="sa-tab-root" class="active">🛣️ Root Sales</button>
+        <button type="button" id="sa-tab-product">📦 Product Sales</button>
+      </div>
+
+      <!-- Tab 1: Root Sales -->
+      <div id="sa-view-root">
+        <div class="form-group">
+          <label class="form-label" for="sa-beat-filter">Route / Beat Filter</label>
+          <select id="sa-beat-filter" class="select"></select>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Active Shops</div><div class="kpi-val" id="sa-root-shops">0</div></div>
+          <div class="kpi-card gold-top"><div class="kpi-label">Total Bills</div><div class="kpi-val gold" id="sa-root-bills">0</div></div>
+          <div class="kpi-card green-top"><div class="kpi-label">Total Sales</div><div class="kpi-val green" id="sa-root-total">₹0</div></div>
+        </div>
+        <div class="meta-text" style="text-align:center; font-weight:700; color:var(--primary); margin-bottom:7px;">
+          👆 Double-tap any shop for date-wise purchased items
+        </div>
+        <div id="sa-root-list" style="max-height:46vh; overflow-y:auto;"></div>
+      </div>
+
+      <!-- Tab 2: Product Sales (Past vs Current Month) -->
+      <div id="sa-view-product" style="display:none;">
+        <div class="form-group">
+          <label class="form-label" for="sa-brand-filter">Brand Filter (பிராண்ட்)</label>
+          <select id="sa-brand-filter" class="select"></select>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label" id="sa-past-label">Past Month</div><div class="kpi-val" id="sa-past-total">₹0</div></div>
+          <div class="kpi-card gold-top"><div class="kpi-label" id="sa-curr-label">Current Month</div><div class="kpi-val gold" id="sa-curr-total">₹0</div></div>
+          <div class="kpi-card green-top" id="sa-diff-card"><div class="kpi-label">Change</div><div class="kpi-val green" id="sa-diff-total">₹0</div></div>
+        </div>
+        <div class="table-wrap" style="max-height:46vh; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>பொருள் / பிராண்ட்</th>
+                <th class="text-right" id="sa-th-past">கடந்த மாதம்</th>
+                <th class="text-right" id="sa-th-curr">நடப்பு மாதம்</th>
+                <th class="text-right">மாற்றம்</th>
+              </tr>
+            </thead>
+            <tbody id="sa-product-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Double-Tap Popup: Shop Date-wise Purchased Items -->
+  <div id="modal-root-shop-detail" class="modal-overlay" style="z-index:160;">
+    <div class="modal-sheet" style="max-height:90vh;">
+      <div class="modal-head">
+        <div class="modal-title" id="rsd-title">🏪 Shop Purchase Details</div>
+        <button type="button" class="modal-close" data-close="modal-root-shop-detail">×</button>
+      </div>
+      <div id="rsd-summary" class="due-box"></div>
+      <div id="rsd-body" style="max-height:58vh; overflow-y:auto;"></div>
     </div>
   </div>
 
@@ -1771,6 +2081,8 @@
     if (!db.salesReturns) db.salesReturns = [];
     if (!db.dailyTargets) db.dailyTargets = {};
     if (!db.aiNotes) db.aiNotes = [];
+    if (!db.expenses) db.expenses = {};
+    if (!db.secondaryClaims) db.secondaryClaims = {};
 
     function saveData() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
@@ -1780,33 +2092,64 @@
       renderHeader();
     }
 
-    /* ---------------- MULTI-USER LOGIN ---------------- */
+    /* ---------------- MULTI-USER LOGIN & LOGOUT ---------------- */
     function doAppLogin() {
-      const u = document.getElementById('login-user').value.trim().toLowerCase();
+      const u = document.getElementById('login-user').value.trim();
       const p = document.getElementById('login-pin').value.trim();
-      if (u === 'admin' && p === '1234') {
-        currentUserRole = 'ADMIN'; currentUserName = 'Admin';
-      } else if (u === 'staff1' && p === '1111') {
-        currentUserRole = 'STAFF'; currentUserName = 'Staff 1';
+      const auth = (typeof getAuthAccounts === 'function') ? getAuthAccounts() : { admin: { name: 'Admin', username: 'admin', password: '1234', role: 'ADMIN' }, staff: [{ name: 'Staff 1', username: 'staff1', password: '1111', role: 'STAFF' }] };
+      let matched = null;
+      if (u.toLowerCase() === String(auth.admin.username).toLowerCase() && p === String(auth.admin.password)) {
+        matched = { name: 'Admin', username: auth.admin.username, role: 'ADMIN' };
       } else {
+        matched = (auth.staff || []).find(s => String(s.username).toLowerCase() === u.toLowerCase() && String(s.password) === p);
+      }
+      if (!matched) {
         return showToast('தவறான ID அல்லது PIN!');
       }
+      currentUserRole = matched.role === 'ADMIN' ? 'ADMIN' : 'STAFF';
+      currentUserName = currentUserRole === 'ADMIN' ? 'Admin' : (matched.name || matched.username);
       localStorage.setItem('he_user_role', currentUserRole);
       localStorage.setItem('he_user_name', currentUserName);
+      sessionStorage.setItem('he_logged_in_user', JSON.stringify({ ...matched, role: currentUserRole, name: currentUserName }));
       closeModal('modal-login');
       applyRoleUI();
       showToast(`${currentUserName} ஆக லாகின் செய்யப்பட்டது ✅`);
     }
 
     function applyRoleUI() {
-      const roleBadge = document.getElementById('hdr-role-badge');
-      if (roleBadge) roleBadge.textContent = currentUserName;
       const isAdmin = currentUserRole === 'ADMIN';
-      document.getElementById('btn-open-settings').style.display = isAdmin ? 'inline-block' : 'none';
-      document.getElementById('btn-add-product').style.display = isAdmin ? 'inline-flex' : 'none';
+      const roleBadge = document.getElementById('hdr-role-badge');
+      if (roleBadge) roleBadge.textContent = isAdmin ? 'Admin' : (currentUserName || 'Staff');
+      const settingsBtn = document.getElementById('btn-open-settings');
+      if (settingsBtn) settingsBtn.style.display = isAdmin ? 'inline-block' : 'none';
+      const addProdBtn = document.getElementById('btn-add-product');
+      if (addProdBtn) addProdBtn.style.display = isAdmin ? 'inline-flex' : 'none';
+      const editBrandBtn = document.getElementById('btn-edit-targets');
+      if (editBrandBtn) editBrandBtn.style.display = isAdmin ? 'inline-flex' : 'none';
+      const editDailyBtn = document.getElementById('btn-edit-daily-targets');
+      if (editDailyBtn) editDailyBtn.style.display = isAdmin ? 'inline-flex' : 'none';
     }
 
-    let activeBeat = 'ALL', activeProdCompany = 'ALL', activeBookingCompany = 'ALL', activeBillRange = 'all';
+    function logoutAndExit() {
+      try { closeDrawer(); } catch (e) {}
+      document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+      const dd = document.getElementById('bills-staff-dropdown');
+      if (dd) dd.style.display = 'none';
+      sessionStorage.removeItem('he_logged_in_user');
+      localStorage.removeItem('he_user_role');
+      localStorage.removeItem('he_user_name');
+      currentUserRole = 'ADMIN';
+      currentUserName = 'Admin';
+      const pw = document.getElementById('lg-password');
+      if (pw) pw.value = '';
+      if (typeof showLgView === 'function') showLgView('login');
+      switchTab('dashboard');
+      const gate = document.getElementById('login-gate-overlay');
+      if (gate) gate.style.display = 'flex';
+      showToast('வெளியேறியது (Logged out) ✅');
+    }
+
+    let activeBeat = 'ALL', activeProdCompany = 'ALL', activeBookingCompany = 'ALL', activeBillRange = 'all', activeBillStaff = 'ALL';
     let currentBookingOutletId = null, cart = {}, selectedUnitByProd = {};
     let draftDiscount = { amount: 0, reason: '' };
     let activeLedgerOutletId = null, activeReceiptBillId = null;
@@ -1816,6 +2159,10 @@
     let csShowAllDates = false;
     let csSelectedIds = new Set();
     let largeFontOn = false;
+    let previewedBillImgDataUrl = '';
+    let previewedBillFileName = 'tax-invoice';
+    let previewedBillPhone = '';
+    let previewedBillText = '';
 
     function renderHeader() {
       document.getElementById('hdr-company-name').textContent = db.company.name || 'Happy Enterprise';
@@ -1839,8 +2186,8 @@
       document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('booking-footer').classList.remove('active');
-      const aiFab = document.getElementById('btn-open-ai');
-      if (aiFab) aiFab.classList.toggle('visible', tab === 'dashboard');
+      const staffDd = document.getElementById('bills-staff-dropdown');
+      if (staffDd) staffDd.style.display = 'none';
       if (tab === 'booking') {
         document.getElementById('view-booking').classList.add('active');
         document.getElementById('booking-footer').classList.add('active');
@@ -1864,11 +2211,13 @@
       document.getElementById('rep-tab-outstanding').classList.toggle('active', sub === 'outstanding');
       document.getElementById('rep-tab-collection').classList.toggle('active', sub === 'collection');
       document.getElementById('rep-tab-customersales').classList.toggle('active', sub === 'customersales');
+      document.getElementById('rep-tab-pnl').classList.toggle('active', sub === 'pnl');
 
       document.getElementById('rep-view-stock').style.display = sub === 'stock' ? 'block' : 'none';
       document.getElementById('rep-view-outstanding').style.display = sub === 'outstanding' ? 'block' : 'none';
       document.getElementById('rep-view-collection').style.display = sub === 'collection' ? 'block' : 'none';
       document.getElementById('rep-view-customersales').style.display = sub === 'customersales' ? 'block' : 'none';
+      document.getElementById('rep-view-pnl').style.display = sub === 'pnl' ? 'block' : 'none';
 
       if (sub === 'collection') {
         renderCollectionSheet();
@@ -1877,6 +2226,9 @@
         if (!document.getElementById('cs-to-date').value) document.getElementById('cs-to-date').value = todayISO();
         csSelectedIds = new Set(getCustomerSalesBills().map(b => b.id));
         renderCustomerSales();
+      } else if (sub === 'pnl') {
+        if (!document.getElementById('pnl-month-picker').value) document.getElementById('pnl-month-picker').value = currentMonthKey();
+        renderProfitLossReport();
       } else {
         renderReports();
       }
@@ -1902,8 +2254,30 @@
     function printLedgerA4() { openPrintSizeModal('print-ledger-a4'); }
 
     /* ---------------- UNIVERSAL WHATSAPP DUAL SHARE ---------------- */
-    let pendingWaShare = { elementId: '', fileName: 'happy-enterprise', phone: '', text: '' };
+    let pendingWaShare = { elementId: '', fileName: 'happy-enterprise', phone: '', text: '', isA5Invoice: false };
     function openWaShareModal(opts) { pendingWaShare = opts; openModal('modal-wa-share'); }
+    async function captureA5InvoiceCanvas(sourceEl) {
+      const cloneWrap = document.createElement('div');
+      cloneWrap.style.position = 'fixed';
+      cloneWrap.style.left = '-9999px';
+      cloneWrap.style.top = '0';
+      cloneWrap.style.width = '560px';
+      cloneWrap.style.padding = '12px';
+      cloneWrap.style.background = '#ffffff';
+      cloneWrap.style.color = '#000000';
+      cloneWrap.innerHTML = sourceEl.innerHTML;
+      cloneWrap.querySelectorAll('.bw-invoice').forEach(inv => {
+        inv.style.width = '536px';
+        inv.style.maxWidth = '536px';
+        inv.classList.add('a5-capture');
+      });
+      document.body.appendChild(cloneWrap);
+      try {
+        return await html2canvas(cloneWrap, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+      } finally {
+        if (cloneWrap.parentNode) document.body.removeChild(cloneWrap);
+      }
+    }
     async function shareCanvasAs(format) {
       closeModal('modal-wa-share');
       const el = document.getElementById(pendingWaShare.elementId);
@@ -1911,7 +2285,9 @@
       if (!el || typeof html2canvas === 'undefined') { window.open(waUrl, '_blank'); return; }
       showToast(format === 'pdf' ? 'PDF தயாராகிறது...' : 'Image தயாராகிறது...');
       try {
-        const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+        const canvas = pendingWaShare.isA5Invoice
+          ? await captureA5InvoiceCanvas(el)
+          : await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
         if (format === 'image') {
           const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
           const file = new File([blob], `${pendingWaShare.fileName}.png`, { type: 'image/png' });
@@ -1924,10 +2300,12 @@
         } else {
           const imgData = canvas.toDataURL('image/png');
           const { jsPDF } = window.jspdf;
-          const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
-          const pw = pdf.internal.pageSize.getWidth() - 16;
+          const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: pendingWaShare.isA5Invoice ? 'a5' : 'a4' });
+          const margin = pendingWaShare.isA5Invoice ? 5 : 8;
+          const pw = pdf.internal.pageSize.getWidth() - (margin * 2);
           const ph = (canvas.height * pw) / canvas.width;
-          pdf.addImage(imgData, 'PNG', 8, 8, pw, Math.min(ph, pdf.internal.pageSize.getHeight() - 16));
+          const maxH = pdf.internal.pageSize.getHeight() - (margin * 2);
+          pdf.addImage(imgData, 'PNG', margin, margin, pw, Math.min(ph, maxH));
           const pdfBlob = pdf.output('blob');
           const file = new File([pdfBlob], `${pendingWaShare.fileName}.pdf`, { type: 'application/pdf' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -1955,7 +2333,7 @@
 
       const tempDiv = document.createElement('div');
       tempDiv.style.position = 'fixed'; tempDiv.style.left = '-9999px'; tempDiv.style.top = '0';
-      tempDiv.style.width = '450px'; tempDiv.style.padding = '16px';
+      tempDiv.style.width = type === 'full' ? '560px' : '450px'; tempDiv.style.padding = '12px';
       tempDiv.style.background = '#ffffff'; tempDiv.style.color = '#111827';
       tempDiv.style.fontFamily = 'sans-serif';
 
@@ -1998,10 +2376,11 @@
         } else {
           const { jsPDF } = window.jspdf || {};
           if (!jsPDF) return showToast('jsPDF கிடைக்கவில்லை!');
-          const pdf = new jsPDF('p', 'mm', 'a4');
-          const pw = pdf.internal.pageSize.getWidth() - 16;
+          const pdf = new jsPDF('p', 'mm', type === 'full' ? 'a5' : 'a4');
+          const margin = type === 'full' ? 5 : 8;
+          const pw = pdf.internal.pageSize.getWidth() - (margin * 2);
           const ph = (canvas.height * pw) / canvas.width;
-          pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 8, 8, pw, Math.min(ph, pdf.internal.pageSize.getHeight() - 16));
+          pdf.addImage(canvas.toDataURL('image/png'), 'PNG', margin, margin, pw, Math.min(ph, pdf.internal.pageSize.getHeight() - (margin * 2)));
           const file = new File([pdf.output('blob')], `HappyEnterprise_${type}.pdf`, { type: 'application/pdf' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'Happy Enterprise Bills PDF' });
           else { pdf.save(file.name); showToast('PDF டவுன்லோட் ஆனது!'); }
@@ -2024,7 +2403,8 @@
         : '<div class="meta-text" style="padding:6px;">சேமிக்கப்பட்ட AI கோரிக்கைகள் ஏதும் இல்லை.</div>';
     }
     function deleteAiNote(idx) { db.aiNotes.splice(idx, 1); saveData(); renderAiConsole(); }
-    document.getElementById('btn-open-ai').addEventListener('click', () => { renderAiConsole(); openModal('modal-ai-console'); });
+    const aiOpenBtn = document.getElementById('btn-open-ai');
+    if (aiOpenBtn) aiOpenBtn.addEventListener('click', () => { renderAiConsole(); openModal('modal-ai-console'); });
     document.getElementById('btn-ai-font-toggle').addEventListener('click', () => {
       largeFontOn = !largeFontOn;
       document.body.style.fontSize = largeFontOn ? '15.5px' : '13.5px';
@@ -2257,11 +2637,13 @@
 
     document.getElementById('btn-edit-targets').addEventListener('click', (e) => {
       e.stopPropagation();
+      if (currentUserRole !== 'ADMIN') { showToast('Admin மட்டுமே டார்கெட் மாற்ற முடியும்!'); return; }
       document.getElementById('targets-form-list').innerHTML = getBrandsList().map(br => `
         <div class="form-group"><label class="form-label">${br} — மாத டார்கெட் (₹)</label><input type="number" step="100" min="0" class="input target-inp" data-brand="${br}" value="${Number((db.brandTargets && db.brandTargets[br]) || 0)}"></div>`).join('');
       openModal('modal-targets');
     });
     document.getElementById('btn-save-targets').addEventListener('click', () => {
+      if (currentUserRole !== 'ADMIN') { showToast('Admin மட்டுமே டார்கெட் சேமிக்க முடியும்!'); return; }
       if (!db.brandTargets) db.brandTargets = {};
       document.querySelectorAll('.target-inp').forEach(inp => { db.brandTargets[inp.dataset.brand] = Math.max(0, Number(inp.value) || 0); });
       saveData(); closeModal('modal-targets'); renderDashboard(); showToast('மாத டார்கெட் சேமிக்கப்பட்டது ✅');
@@ -2269,6 +2651,7 @@
 
     document.getElementById('btn-edit-daily-targets').addEventListener('click', (e) => {
       e.stopPropagation();
+      if (currentUserRole !== 'ADMIN') { showToast('Admin மட்டுமே டார்கெட் மாற்ற முடியும்!'); return; }
       const dates = getMonthDatesList();
       document.getElementById('daily-targets-form-list').innerHTML = dates.map(d => `
         <div class="form-group" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
@@ -2278,6 +2661,7 @@
       openModal('modal-daily-targets-edit');
     });
     document.getElementById('btn-save-daily-targets').addEventListener('click', () => {
+      if (currentUserRole !== 'ADMIN') { showToast('Admin மட்டுமே டார்கெட் சேமிக்க முடியும்!'); return; }
       if (!db.dailyTargets) db.dailyTargets = {};
       document.querySelectorAll('.daily-target-inp').forEach(inp => { db.dailyTargets[inp.dataset.date] = Math.max(0, Number(inp.value) || 0); });
       saveData(); closeModal('modal-daily-targets-edit'); renderDashboard(); showToast('தேதி வாரியான டார்கெட் சேமிக்கப்பட்டது ✅');
@@ -2670,7 +3054,55 @@
       });
     });
 
-    /* ---------------- BILLS & BUG-FIXED EDIT BILL ---------------- */
+    /* ---------------- BILLS, STAFF FILTER DROPDOWN & BUG-FIXED EDIT BILL ---------------- */
+    function getBillStaffOptions() {
+      const seen = new Set();
+      const out = ['ALL', 'Admin'];
+      seen.add('all'); seen.add('admin');
+      const auth = (typeof getAuthAccounts === 'function') ? getAuthAccounts() : { staff: [] };
+      (auth.staff || []).forEach(s => {
+        const name = String(s.name || '').trim();
+        if (name && !seen.has(name.toLowerCase())) { seen.add(name.toLowerCase()); out.push(name); }
+      });
+      (db.bills || []).forEach(b => {
+        const name = String(b.staff || '').trim();
+        if (name && !seen.has(name.toLowerCase())) { seen.add(name.toLowerCase()); out.push(name); }
+      });
+      return out;
+    }
+    function updateBillsAllPillLabel() {
+      const pill = document.getElementById('btn-bills-all-pill');
+      if (!pill) return;
+      pill.textContent = (activeBillStaff === 'ALL' ? 'அனைத்தும்' : activeBillStaff) + ' ▾';
+    }
+    function toggleBillsStaffDropdown() {
+      const dd = document.getElementById('bills-staff-dropdown');
+      if (!dd) return;
+      if (dd.style.display === 'block') { dd.style.display = 'none'; return; }
+      const opts = getBillStaffOptions();
+      dd.innerHTML = opts.map(name => {
+        const label = name === 'ALL' ? 'All (அனைத்தும்)' : name;
+        const isActive = activeBillStaff.toLowerCase() === name.toLowerCase();
+        const safe = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `<button type="button" class="staff-filter-opt ${isActive ? 'active' : ''}" onclick="selectBillsStaffFilter('${safe}')"><span>${label}</span><span>${isActive ? '✓' : ''}</span></button>`;
+      }).join('');
+      dd.style.display = 'block';
+    }
+    function selectBillsStaffFilter(name) {
+      activeBillStaff = name || 'ALL';
+      updateBillsAllPillLabel();
+      const dd = document.getElementById('bills-staff-dropdown');
+      if (dd) dd.style.display = 'none';
+      renderBills();
+    }
+    document.addEventListener('click', (e) => {
+      const dd = document.getElementById('bills-staff-dropdown');
+      if (!dd || dd.style.display !== 'block') return;
+      if (!e.target.closest('#bills-staff-dropdown') && !e.target.closest('#btn-bills-all-pill')) {
+        dd.style.display = 'none';
+      }
+    });
+
     function getFilteredBills() {
       const q = document.getElementById('bills-search').value.trim().toLowerCase();
       const from = document.getElementById('bills-from-date').value;
@@ -2680,12 +3112,17 @@
         if (to && b.date > to) return false;
         if (!from && !to && activeBillRange === 'today' && b.date !== todayISO()) return false;
         if (!from && !to && activeBillRange === 'yesterday' && b.date !== yesterdayISO()) return false;
+        if (activeBillStaff !== 'ALL') {
+          const billStaff = String(b.staff || 'Admin').trim().toLowerCase();
+          if (billStaff !== activeBillStaff.trim().toLowerCase()) return false;
+        }
         if (q && !(b.billNo.toLowerCase().includes(q) || b.outletName.toLowerCase().includes(q))) return false;
         return true;
       });
     }
     function toggleBillSel(id) { if (selectedBillIds.has(id)) selectedBillIds.delete(id); else selectedBillIds.add(id); document.getElementById('selected-bills-count').textContent = selectedBillIds.size; }
     function renderBills() {
+      updateBillsAllPillLabel();
       const q = document.getElementById('bills-search').value.trim().toLowerCase();
       const from = document.getElementById('bills-from-date').value;
       const to = document.getElementById('bills-to-date').value;
@@ -2704,7 +3141,7 @@
           <div class="bill-check-wrap">
             <input type="checkbox" class="bill-checkbox" ${selectedBillIds.has(b.id) ? 'checked' : ''} onchange="toggleBillSel('${b.id}')">
             <div style="flex:1; min-width:0;">
-              <div class="card-header"><div><div class="card-title">${b.billNo} • ${b.outletName}</div><div class="meta-text">${formatDateDMY(b.date)} ${b.time || ''} ${b.discountAmount > 0 ? '• Disc: -' + fmtMoney(b.discountAmount) : ''}</div></div><span class="badge badge-blue">${fmtMoney(b.grandTotal)}</span></div>
+              <div class="card-header"><div><div class="card-title">${b.billNo} • ${b.outletName}</div><div class="meta-text">${formatDateDMY(b.date)} ${b.time || ''} • 👤 ${b.staff || 'Admin'} ${b.discountAmount > 0 ? '• Disc: -' + fmtMoney(b.discountAmount) : ''}</div></div><span class="badge badge-blue">${fmtMoney(b.grandTotal)}</span></div>
               <div class="card-actions">
                 <button type="button" class="btn btn-primary btn-sm" onclick="openReceiptModal('${b.id}')">🖨 View / Print</button>
                 <button type="button" class="btn btn-danger-soft btn-sm" onclick="openSalesReturnModal('${b.id}')">↩ சேல்ஸ் ரிட்டன்</button>
@@ -2784,11 +3221,18 @@
     document.getElementById('bills-search').addEventListener('input', renderBills);
     document.getElementById('bills-from-date').addEventListener('change', renderBills);
     document.getElementById('bills-to-date').addEventListener('change', renderBills);
-    document.querySelectorAll('#bills-date-presets .pill').forEach(p => p.addEventListener('click', () => {
+    document.querySelectorAll('#bills-date-presets .pill').forEach(p => p.addEventListener('click', (e) => {
       document.querySelectorAll('#bills-date-presets .pill').forEach(x => x.classList.remove('active'));
       p.classList.add('active'); activeBillRange = p.dataset.range;
       document.getElementById('bills-from-date').value = '';
       document.getElementById('bills-to-date').value = '';
+      if (p.dataset.range === 'all') {
+        e.stopPropagation();
+        toggleBillsStaffDropdown();
+      } else {
+        const dd = document.getElementById('bills-staff-dropdown');
+        if (dd) dd.style.display = 'none';
+      }
       renderBills();
     }));
 
@@ -2807,18 +3251,27 @@
       saveData(); closeModal('modal-sales-return'); renderBills(); showToast(`பில் ${b.billNo} சேல்ஸ் ரிட்டன் செய்யப்பட்டது ✅`);
     });
 
-    /* ---------------- PURE B&W 7-COLUMN A5 CASH INVOICE (Company Left, Shop Right, Multi-page Continuation) ---------------- */
+    /* ---------------- PURE B&W A5 PORTRAIT TAX INVOICE (PIS / JAR / STP / BOX, NO Net Rate) ---------------- */
     function buildInvoiceHTML(b) {
       const c = db.company;
       const o = db.outlets.find(x => x.id === b.outletId);
       const outletGst = b.outletGst || (o && o.gst) || '';
       const disc = Number(b.discountAmount || 0);
-      const ITEMS_PER_PAGE = 10;
+      const ITEMS_PER_PAGE = 12;
       const chunks = [];
       for (let i = 0; i < b.items.length; i += ITEMS_PER_PAGE) chunks.push(b.items.slice(i, i + ITEMS_PER_PAGE));
       if (!chunks.length) chunks.push([]);
 
       let runningTotal = 0;
+      let totPis = 0, totJar = 0, totStp = 0, totBox = 0;
+      b.items.forEach(it => {
+        const q = Number(it.qty || 0);
+        if (it.unit === 'PCS') totPis += q;
+        else if (it.unit === 'JAR') totJar += q;
+        else if (it.unit === 'SARAM') totStp += q;
+        else if (it.unit === 'BOX') totBox += q;
+      });
+
       return chunks.map((pageItems, pIdx) => {
         const isFirst = pIdx === 0;
         const isLast = pIdx === chunks.length - 1;
@@ -2827,23 +3280,29 @@
           const p = db.products.find(x => x.id === it.prodId);
           const gstRate = Number(it.gstRate ?? (p ? p.gstRate : 5) ?? 5);
           const hsn = it.hsnCode || (p && p.hsnCode) || '-';
-          const netRate = Number(it.rate || 0);
-          const basicRate = netRate / (1 + (gstRate / 100));
+          const saleRate = Number(it.rate || 0);
+          const basicRate = saleRate / (1 + (gstRate / 100));
+          const pisQty = it.unit === 'PCS' ? it.qty : '';
+          const jarQty = it.unit === 'JAR' ? it.qty : '';
+          const stpQty = it.unit === 'SARAM' ? it.qty : '';
+          const boxQty = it.unit === 'BOX' ? it.qty : '';
           runningTotal += Number(it.amount || 0);
           return `<tr>
             <td>${it.name}</td>
-            <td class="text-center">${it.qty} ${UNIT_LABELS[it.unit] || it.unit}</td>
             <td class="text-center">${hsn}</td>
+            <td class="text-center">${pisQty !== '' ? pisQty : '-'}</td>
+            <td class="text-center">${jarQty !== '' ? jarQty : '-'}</td>
+            <td class="text-center">${stpQty !== '' ? stpQty : '-'}</td>
+            <td class="text-center">${boxQty !== '' ? boxQty : '-'}</td>
             <td class="text-right">${basicRate.toFixed(2)}</td>
             <td class="text-center">${gstRate}%</td>
-            <td class="text-right">${netRate.toFixed(2)}</td>
             <td class="text-right"><strong>${Number(it.amount).toFixed(2)}</strong></td>
           </tr>`;
         }).join('');
 
         return `<div class="bw-invoice">
           ${isFirst ? `
-            <div class="bw-top-strip">CASH INVOICE</div>
+            <div class="bw-top-strip">TAX INVOICE</div>
             <div class="bw-header-grid">
               <div class="bw-left">
                 <div class="bw-company-name">${c.name}</div>
@@ -2862,53 +3321,112 @@
               </div>
             </div>
           ` : `
-            <div class="bw-top-strip">CASH INVOICE — ${b.billNo} (பக்கம் ${pIdx + 1}/${chunks.length})</div>
+            <div class="bw-top-strip">TAX INVOICE — ${b.billNo} (பக்கம் ${pIdx + 1}/${chunks.length})</div>
           `}
           <table class="bw-inv-table">
             <thead>
               <tr>
-                <th style="width:27%;">பொருள்</th>
-                <th style="width:12%;">எண்ணிக்கை</th>
-                <th style="width:11%;">HSN</th>
-                <th style="width:13%;">Basic Rate</th>
-                <th style="width:10%;">GST</th>
-                <th style="width:13%;">Net Rate</th>
+                <th style="width:28%;">பொருள்</th>
+                <th style="width:10%;">HSN</th>
+                <th style="width:7%;">PIS</th>
+                <th style="width:7%;">JAR</th>
+                <th style="width:7%;">STP</th>
+                <th style="width:7%;">BOX</th>
+                <th style="width:12%;">Basic Rate</th>
+                <th style="width:8%;">GST</th>
                 <th style="width:14%;">Total</th>
               </tr>
             </thead>
             <tbody>
-              ${!isFirst ? `<tr style="background:#f8fafc;"><td colspan="6" class="text-right"><strong>முன் பக்கக் கூடுதல் (B/F):</strong></td><td class="text-right"><strong>${carryForward.toFixed(2)}</strong></td></tr>` : ''}
+              ${!isFirst ? `<tr style="background:#f8fafc;"><td colspan="8" class="text-right"><strong>முன் பக்கக் கூடுதல் (B/F):</strong></td><td class="text-right"><strong>${carryForward.toFixed(2)}</strong></td></tr>` : ''}
               ${rows}
+              ${isLast ? `<tr style="border-top:1.5px solid #000; font-weight:800;"><td colspan="2" class="text-right">மொத்தம் Qty:</td><td class="text-center">${totPis || '-'}</td><td class="text-center">${totJar || '-'}</td><td class="text-center">${totStp || '-'}</td><td class="text-center">${totBox || '-'}</td><td colspan="3"></td></tr>` : ''}
             </tbody>
           </table>
-          ${isLast ? `
-            <div class="bw-summary-wrap">
-              <div class="bw-summary-box">
-                ${disc > 0 ? `<div class="bw-sum-row"><span>Discount</span><strong>-${fmtMoney(disc)}</strong></div>` : ''}
-                <div class="bw-sum-row total"><span>கூடுதல்</span><span>${fmtMoney(b.grandTotal)}</span></div>
+          <div class="bw-bottom-block">
+            ${isLast ? `
+              <div class="bw-summary-wrap">
+                <div class="bw-summary-box">
+                  ${disc > 0 ? `<div class="bw-sum-row"><span>Discount</span><strong>-${fmtMoney(disc)}</strong></div>` : ''}
+                  <div class="bw-sum-row total"><span>கூடுதல்</span><span>${fmtMoney(b.grandTotal)}</span></div>
+                </div>
               </div>
-            </div>
-            <div class="bw-signs">
-              <div class="bw-sign-cell">வாடிக்கையாளர் கையொப்பம்</div>
-              <div class="bw-sign-cell">For ${c.name}</div>
-            </div>
-          ` : `
-            <div class="bw-summary-wrap">
-              <div class="bw-summary-box">
-                <div class="bw-sum-row total"><span>அடுத்த பக்கத்திற்கு (C/F)</span><span>${fmtMoney(runningTotal)}</span></div>
+              <div class="bw-signs">
+                <div class="bw-sign-cell">வாடிக்கையாளர் கையொப்பம்</div>
+                <div class="bw-sign-cell">For ${c.name}</div>
               </div>
-            </div>
-          `}
+            ` : `
+              <div class="bw-summary-wrap">
+                <div class="bw-summary-box">
+                  <div class="bw-sum-row total"><span>அடுத்த பக்கத்திற்கு (C/F)</span><span>${fmtMoney(runningTotal)}</span></div>
+                </div>
+              </div>
+            `}
+          </div>
         </div>`;
       }).join('');
     }
     function openReceiptModal(id) { activeReceiptBillId = id; const b = db.bills.find(x => x.id === id); if (!b) return; document.getElementById('receipt-content').innerHTML = buildInvoiceHTML(b); openModal('modal-receipt'); }
+    async function openBillImagePreview() {
+      const b = db.bills.find(x => x.id === activeReceiptBillId);
+      const srcEl = document.getElementById('receipt-content');
+      if (!b || !srcEl) return;
+      const statusEl = document.getElementById('bill-img-preview-status');
+      const imgEl = document.getElementById('bill-img-preview-el');
+      statusEl.textContent = 'A5 Portrait Tax Invoice image தயாராகிறது...';
+      imgEl.style.display = 'none';
+      previewedBillImgDataUrl = '';
+      previewedBillFileName = `tax-invoice-${b.billNo}`;
+      previewedBillPhone = b.outletPhone || '';
+      const discLine = Number(b.discountAmount || 0) > 0 ? `\nDiscount: -${fmtMoney(b.discountAmount)}` : '';
+      previewedBillText = `*${db.company.name} — TAX INVOICE ${b.billNo}*\nகடை: ${b.outletName}${discLine}\nகூடுதல்: ${fmtMoney(b.grandTotal)}`;
+      openModal('modal-bill-image-preview');
+      if (typeof html2canvas === 'undefined') {
+        statusEl.textContent = 'Image preview library (html2canvas) கிடைக்கவில்லை.';
+        return;
+      }
+      try {
+        const canvas = await captureA5InvoiceCanvas(srcEl);
+        previewedBillImgDataUrl = canvas.toDataURL('image/png');
+        imgEl.src = previewedBillImgDataUrl;
+        imgEl.style.display = 'block';
+        statusEl.textContent = `A5 Portrait Tax Invoice • ${b.billNo} — Share அல்லது Download செய்யலாம்.`;
+      } catch (err) {
+        statusEl.textContent = 'Image உருவாக்குவதில் பிழை ஏற்பட்டது.';
+      }
+    }
+    function downloadPreviewedBillImage() {
+      if (!previewedBillImgDataUrl) { showToast('முதலில் Image Preview தயாராகட்டும்'); return; }
+      const a = document.createElement('a');
+      a.href = previewedBillImgDataUrl;
+      a.download = `${previewedBillFileName}.png`;
+      a.click();
+      showToast('Tax Invoice PNG டவுன்லோட் ஆனது ✅');
+    }
+    async function sharePreviewedBillImage() {
+      if (!previewedBillImgDataUrl) { showToast('முதலில் Image Preview தயாராகட்டும்'); return; }
+      const waUrl = `https://wa.me/${previewedBillPhone ? '91' + previewedBillPhone.replace(/\D/g, '') : ''}?text=${encodeURIComponent(previewedBillText || '')}`;
+      try {
+        const res = await fetch(previewedBillImgDataUrl);
+        const blob = await res.blob();
+        const file = new File([blob], `${previewedBillFileName}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: previewedBillFileName, text: previewedBillText || '' });
+        } else {
+          downloadPreviewedBillImage();
+          window.open(waUrl, '_blank');
+        }
+      } catch (err) {
+        downloadPreviewedBillImage();
+        window.open(waUrl, '_blank');
+      }
+    }
     document.getElementById('btn-wa-receipt').addEventListener('click', () => {
       const b = db.bills.find(x => x.id === activeReceiptBillId); if (!b) return;
       const discLine = Number(b.discountAmount || 0) > 0 ? `\nDiscount: -${fmtMoney(b.discountAmount)}` : '';
       openWaShareModal({
-        elementId: 'receipt-content', fileName: `bill-${b.billNo}`, phone: b.outletPhone || '',
-        text: `*${db.company.name} — Bill ${b.billNo}*\nகடை: ${b.outletName}${discLine}\nகூடுதல்: ${fmtMoney(b.grandTotal)}`
+        elementId: 'receipt-content', fileName: `tax-invoice-${b.billNo}`, phone: b.outletPhone || '', isA5Invoice: true,
+        text: `*${db.company.name} — TAX INVOICE ${b.billNo}*\nகடை: ${b.outletName}${discLine}\nகூடுதல்: ${fmtMoney(b.grandTotal)}`
       });
     });
 
@@ -2944,11 +3462,12 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `loading-${from}-to-${to}.csv`; a.click();
     });
 
-    /* ---------------- REPORTS (4 TABS) ---------------- */
+    /* ---------------- REPORTS (5 TABS) ---------------- */
     document.getElementById('rep-tab-stock').addEventListener('click', () => openReportsSub('stock'));
     document.getElementById('rep-tab-outstanding').addEventListener('click', () => openReportsSub('outstanding'));
     document.getElementById('rep-tab-collection').addEventListener('click', () => openReportsSub('collection'));
     document.getElementById('rep-tab-customersales').addEventListener('click', () => openReportsSub('customersales'));
+    document.getElementById('rep-tab-pnl').addEventListener('click', () => openReportsSub('pnl'));
 
     function renderReports() {
       let stkQty = 0, stkVal = 0;
@@ -3067,8 +3586,444 @@
     });
     document.getElementById('input-restore-backup').addEventListener('change', e => {
       const f = e.target.files[0]; if (!f) return; const r = new FileReader();
-      r.onload = ev => { try { db = JSON.parse(ev.target.result); if (!db.salesReturns) db.salesReturns = []; if (!db.dailyTargets) db.dailyTargets = {}; if (!db.aiNotes) db.aiNotes = []; saveData(); renderDashboard(); showToast('Backup மீட்கப்பட்டது ✅'); } catch (err) { showToast('தவறான Backup ஃபைல்!'); } };
+      r.onload = ev => { try { db = JSON.parse(ev.target.result); if (!db.salesReturns) db.salesReturns = []; if (!db.dailyTargets) db.dailyTargets = {}; if (!db.aiNotes) db.aiNotes = []; if (!db.expenses) db.expenses = {}; if (!db.secondaryClaims) db.secondaryClaims = {}; saveData(); renderDashboard(); showToast('Backup மீட்கப்பட்டது ✅'); } catch (err) { showToast('தவறான Backup ஃபைல்!'); } };
       r.readAsText(f);
+    });
+
+    /* ---------------- 5. EXPENSE CALENDAR (H MENU) ---------------- */
+    function getMonthLabelFromKey(mKey) {
+      if (!mKey || !mKey.includes('-')) return mKey || '';
+      const [y, m] = mKey.split('-').map(Number);
+      return new Date(y, m - 1, 1).toLocaleString('en-IN', { month: 'long', year: 'numeric' });
+    }
+    function shiftMonthKey(mKey, delta) {
+      const [y, m] = (mKey || currentMonthKey()).split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+    function openExpenseModal() {
+      if (!db.expenses) db.expenses = {};
+      document.getElementById('exp-month-picker').value = currentMonthKey();
+      document.getElementById('exp-date-jump').value = todayISO();
+      renderExpenseCalendar();
+      openModal('modal-expense');
+    }
+    function renderExpenseCalendar() {
+      if (!db.expenses) db.expenses = {};
+      const mKey = document.getElementById('exp-month-picker').value || currentMonthKey();
+      document.getElementById('exp-month-picker').value = mKey;
+      const [year, month] = mKey.split('-').map(Number);
+      const firstDayWeekday = new Date(year, month - 1, 1).getDay();
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const t = todayISO();
+
+      let cells = '';
+      for (let i = 0; i < firstDayWeekday; i++) {
+        cells += '<div class="exp-cal-cell empty"></div>';
+      }
+
+      let monthTotal = 0;
+      let loggedDays = 0;
+      const monthEntries = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const entry = db.expenses[iso];
+        const amt = entry ? Number(entry.amount || 0) : 0;
+        const hasNote = entry && String(entry.note || '').trim().length > 0;
+        const hasExp = amt > 0 || hasNote;
+        if (hasExp) { loggedDays++; monthTotal += amt; monthEntries.push({ date: iso, amount: amt, note: (entry && entry.note) || '' }); }
+        const classes = ['exp-cal-cell'];
+        if (iso === t) classes.push('today');
+        if (hasExp) classes.push('has-expense');
+        cells += `<div class="${classes.join(' ')}" ondblclick="openExpenseNoteModal('${iso}')" ontouchend="handleDoubleTap('exp_${iso}', () => openExpenseNoteModal('${iso}'))">
+          <div class="exp-day-num">${d}</div>
+          ${amt > 0 ? `<div class="exp-day-amt">₹${Math.round(amt)}</div>` : ''}
+          ${hasNote ? '<div class="exp-day-dot" title="Note saved"></div>' : ''}
+        </div>`;
+      }
+
+      document.getElementById('exp-calendar-grid').innerHTML = cells;
+      document.getElementById('exp-month-total').textContent = fmtMoney(monthTotal);
+      document.getElementById('exp-month-days').textContent = loggedDays;
+
+      document.getElementById('exp-month-list').innerHTML = monthEntries.length
+        ? monthEntries.map(e => `
+          <div class="drawer-item" style="align-items:flex-start; cursor:pointer;" ondblclick="openExpenseNoteModal('${e.date}')" ontouchend="handleDoubleTap('exp_list_${e.date}', () => openExpenseNoteModal('${e.date}'))">
+            <div class="drawer-item-info">
+              <div class="drawer-item-name">${formatDateDMY(e.date)} — <span style="color:var(--danger);">${fmtMoney(e.amount)}</span></div>
+              <div class="drawer-item-sub" style="white-space:pre-line;">${e.note || '(குறிப்பு இல்லை)'}</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" style="padding:3px 7px;" onclick="openExpenseNoteModal('${e.date}')">✏️</button>
+          </div>`).join('')
+        : '<div class="meta-text" style="padding:6px; text-align:center;">இந்த மாதத்தில் செலவுப் பதிவுகள் இல்லை.</div>';
+    }
+    function openExpenseNoteModal(iso) {
+      if (!iso) return;
+      if (!db.expenses) db.expenses = {};
+      const entry = db.expenses[iso] || { amount: 0, note: '' };
+      document.getElementById('exp-note-date').value = iso;
+      document.getElementById('exp-note-title').textContent = `📝 செலவுக் குறிப்பு — ${formatDateDMY(iso)}`;
+      document.getElementById('exp-note-amount').value = Number(entry.amount || 0) > 0 ? Number(entry.amount) : '';
+      document.getElementById('exp-note-text').value = entry.note || '';
+      openModal('modal-expense-note');
+    }
+    document.getElementById('exp-month-picker').addEventListener('change', renderExpenseCalendar);
+    document.getElementById('btn-exp-prev-month').addEventListener('click', () => {
+      document.getElementById('exp-month-picker').value = shiftMonthKey(document.getElementById('exp-month-picker').value, -1);
+      renderExpenseCalendar();
+    });
+    document.getElementById('btn-exp-next-month').addEventListener('click', () => {
+      document.getElementById('exp-month-picker').value = shiftMonthKey(document.getElementById('exp-month-picker').value, 1);
+      renderExpenseCalendar();
+    });
+    document.getElementById('btn-exp-today-month').addEventListener('click', () => {
+      document.getElementById('exp-month-picker').value = currentMonthKey();
+      document.getElementById('exp-date-jump').value = todayISO();
+      renderExpenseCalendar();
+    });
+    document.getElementById('exp-date-jump').addEventListener('change', (e) => {
+      const val = e.target.value;
+      if (!val) return;
+      document.getElementById('exp-month-picker').value = val.slice(0, 7);
+      renderExpenseCalendar();
+      openExpenseNoteModal(val);
+    });
+    document.getElementById('btn-exp-note-save').addEventListener('click', () => {
+      const iso = document.getElementById('exp-note-date').value;
+      if (!iso) return;
+      const amt = Math.max(0, Number(document.getElementById('exp-note-amount').value) || 0);
+      const note = document.getElementById('exp-note-text').value.trim();
+      if (!db.expenses) db.expenses = {};
+      if (amt === 0 && !note) delete db.expenses[iso];
+      else db.expenses[iso] = { amount: Number(amt.toFixed(2)), note, updatedAt: new Date().toISOString() };
+      saveData();
+      closeModal('modal-expense-note');
+      renderExpenseCalendar();
+      if (document.getElementById('rep-view-pnl').style.display !== 'none') renderProfitLossReport();
+      showToast(`${formatDateDMY(iso)} செலவு சேமிக்கப்பட்டது ✅`);
+    });
+    document.getElementById('btn-exp-note-delete').addEventListener('click', () => {
+      const iso = document.getElementById('exp-note-date').value;
+      if (!iso || !db.expenses) return;
+      delete db.expenses[iso];
+      saveData();
+      closeModal('modal-expense-note');
+      renderExpenseCalendar();
+      if (document.getElementById('rep-view-pnl').style.display !== 'none') renderProfitLossReport();
+      showToast(`${formatDateDMY(iso)} செலவு நீக்கப்பட்டது`);
+    });
+
+    /* ---------------- 6. SALES ANALYTICS (H MENU: ROOT & PRODUCT SALES) ---------------- */
+    let activeSalesAnalyticsTab = 'root';
+    function openSalesAnalyticsModal() {
+      if (!document.getElementById('sa-month-picker').value) document.getElementById('sa-month-picker').value = currentMonthKey();
+      populateSaFilters();
+      switchSalesAnalyticsTab(activeSalesAnalyticsTab);
+      openModal('modal-sales-analytics');
+    }
+    function populateSaFilters() {
+      const beats = [...new Set([...db.outlets.map(o => o.beat)].filter(Boolean))];
+      const beatSel = document.getElementById('sa-beat-filter');
+      const prevBeat = beatSel.value || 'ALL';
+      beatSel.innerHTML = `<option value="ALL">All Routes / Beats (அனைத்து பீட்)</option>` + beats.map(b => `<option value="${b}">${b}</option>`).join('');
+      beatSel.value = (prevBeat === 'ALL' || beats.includes(prevBeat)) ? prevBeat : 'ALL';
+
+      const brands = [...new Set([...db.products.map(p => p.company), ...db.bills.flatMap(b => (b.items || []).map(it => it.company))].filter(Boolean))];
+      const brandSel = document.getElementById('sa-brand-filter');
+      const prevBrand = brandSel.value || 'ALL';
+      brandSel.innerHTML = `<option value="ALL">All Brands (அனைத்து பிராண்டுகள்)</option>` + brands.map(br => `<option value="${br}">${br}</option>`).join('');
+      brandSel.value = (prevBrand === 'ALL' || brands.includes(prevBrand)) ? prevBrand : 'ALL';
+    }
+    function switchSalesAnalyticsTab(tab) {
+      activeSalesAnalyticsTab = tab;
+      document.getElementById('sa-tab-root').classList.toggle('active', tab === 'root');
+      document.getElementById('sa-tab-product').classList.toggle('active', tab === 'product');
+      document.getElementById('sa-view-root').style.display = tab === 'root' ? 'block' : 'none';
+      document.getElementById('sa-view-product').style.display = tab === 'product' ? 'block' : 'none';
+      if (tab === 'root') renderRootSales();
+      else renderProductSalesComparison();
+    }
+    function renderRootSales() {
+      const mKey = document.getElementById('sa-month-picker').value || currentMonthKey();
+      const beatFilter = document.getElementById('sa-beat-filter').value || 'ALL';
+      const monthBills = (db.bills || []).filter(b => b.date && b.date.startsWith(mKey));
+
+      const beatGroups = {};
+      let activeShops = 0, totalBills = 0, totalSales = 0;
+
+      db.outlets.forEach(o => {
+        if (beatFilter !== 'ALL' && o.beat !== beatFilter) return;
+        const shopBills = monthBills.filter(b => b.outletId === o.id);
+        const shopTotal = shopBills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
+        if (!beatGroups[o.beat || 'Other']) beatGroups[o.beat || 'Other'] = { shops: [], total: 0 };
+        beatGroups[o.beat || 'Other'].shops.push({ outlet: o, billsCount: shopBills.length, total: shopTotal });
+        beatGroups[o.beat || 'Other'].total += shopTotal;
+        if (shopBills.length > 0) activeShops++;
+        totalBills += shopBills.length;
+        totalSales += shopTotal;
+      });
+
+      document.getElementById('sa-root-shops').textContent = activeShops;
+      document.getElementById('sa-root-bills').textContent = totalBills;
+      document.getElementById('sa-root-total').textContent = fmtIntMoney(totalSales);
+
+      const beatNames = Object.keys(beatGroups);
+      document.getElementById('sa-root-list').innerHTML = beatNames.length
+        ? beatNames.map(bn => {
+            const g = beatGroups[bn];
+            g.shops.sort((a, b) => b.total - a.total);
+            return `<div class="drawer-section-card" style="margin-bottom:9px;">
+              <div class="drawer-section-title"><span>🛣️ ${bn}</span><span class="badge badge-blue">${fmtMoney(g.total)}</span></div>
+              ${g.shops.map(s => {
+                const safeId = s.outlet.id.replace(/'/g, "\\'");
+                return `<div class="drawer-item" style="cursor:pointer;" ondblclick="openRootShopDetail('${safeId}')" ontouchend="handleDoubleTap('sa_shop_${safeId}', () => openRootShopDetail('${safeId}'))">
+                  <div class="drawer-item-info">
+                    <div class="drawer-item-name">${s.outlet.name}</div>
+                    <div class="drawer-item-sub">${s.billsCount} Bills • ${getMonthLabelFromKey(mKey)}</div>
+                  </div>
+                  <strong style="color:${s.total > 0 ? 'var(--success)' : 'var(--muted)'}; font-size:12.5px;">${fmtMoney(s.total)}</strong>
+                </div>`;
+              }).join('')}
+            </div>`;
+          }).join('')
+        : '<div class="empty-state">இந்த பீட்டில் கடைகள் இல்லை.</div>';
+    }
+    function openRootShopDetail(outletId) {
+      const o = db.outlets.find(x => x.id === outletId);
+      if (!o) return;
+      const mKey = document.getElementById('sa-month-picker').value || currentMonthKey();
+      const shopBills = (db.bills || []).filter(b => b.outletId === outletId && b.date && b.date.startsWith(mKey));
+      shopBills.sort((a, b) => b.date.localeCompare(a.date));
+      const totAmt = shopBills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
+
+      document.getElementById('rsd-title').textContent = `🏪 ${o.name} (${o.beat})`;
+      document.getElementById('rsd-summary').innerHTML = `
+        <div class="due-row"><span>மாதம்</span><strong>${getMonthLabelFromKey(mKey)}</strong></div>
+        <div class="due-row"><span>மொத்த பில்கள்</span><strong>${shopBills.length}</strong></div>
+        <div class="due-row total"><span>மொத்த விற்பனை</span><span>${fmtMoney(totAmt)}</span></div>`;
+
+      if (!shopBills.length) {
+        document.getElementById('rsd-body').innerHTML = '<div class="empty-state">இந்த மாதத்தில் இந்த கடைக்குப் பில்கள் இல்லை.</div>';
+      } else {
+        const byDate = {};
+        shopBills.forEach(b => {
+          if (!byDate[b.date]) byDate[b.date] = [];
+          byDate[b.date].push(b);
+        });
+        document.getElementById('rsd-body').innerHTML = Object.keys(byDate).sort((a, b) => b.localeCompare(a)).map(d => {
+          const dayBills = byDate[d];
+          const dayTot = dayBills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
+          const itemRows = dayBills.flatMap(b => (b.items || []).map(it => `
+            <tr>
+              <td><strong>${it.name}</strong><div class="meta-text">${b.billNo}</div></td>
+              <td class="text-center">${it.qty} ${UNIT_LABELS[it.unit] || it.unit}</td>
+              <td class="text-right">₹${Number(it.rate || 0).toFixed(2)}</td>
+              <td class="text-right"><strong>${fmtMoney(it.amount)}</strong></td>
+            </tr>`)).join('');
+          return `<div class="card" style="padding:8px; margin-bottom:9px;">
+            <div class="card-header" style="margin-bottom:5px;">
+              <div class="card-title" style="font-size:12.5px; color:var(--primary);">📅 ${formatDateDMY(d)}</div>
+              <span class="badge badge-green">${fmtMoney(dayTot)}</span>
+            </div>
+            <div class="table-wrap" style="margin-bottom:0;">
+              <table>
+                <thead><tr><th>பொருள்</th><th class="text-center">Qty</th><th class="text-right">Rate</th><th class="text-right">Amount</th></tr></thead>
+                <tbody>${itemRows}</tbody>
+              </table>
+            </div>
+          </div>`;
+        }).join('');
+      }
+      openModal('modal-root-shop-detail');
+    }
+    function renderProductSalesComparison() {
+      const currKey = document.getElementById('sa-month-picker').value || currentMonthKey();
+      const pastKey = shiftMonthKey(currKey, -1);
+      const brandFilter = document.getElementById('sa-brand-filter').value || 'ALL';
+      const currShort = getMonthLabelFromKey(currKey).split(' ')[0].slice(0, 3);
+      const pastShort = getMonthLabelFromKey(pastKey).split(' ')[0].slice(0, 3);
+
+      document.getElementById('sa-past-label').textContent = `Past (${pastShort})`;
+      document.getElementById('sa-curr-label').textContent = `Curr (${currShort})`;
+      document.getElementById('sa-th-past').textContent = pastShort;
+      document.getElementById('sa-th-curr').textContent = currShort;
+
+      const prodMap = {};
+      (db.products || []).forEach(p => {
+        if (brandFilter !== 'ALL' && p.company !== brandFilter) return;
+        prodMap[p.id] = { name: p.name, company: p.company, pastAmt: 0, pastQty: 0, currAmt: 0, currQty: 0 };
+      });
+      (db.bills || []).forEach(b => {
+        if (!b.date) return;
+        const isCurr = b.date.startsWith(currKey);
+        const isPast = b.date.startsWith(pastKey);
+        if (!isCurr && !isPast) return;
+        (b.items || []).forEach(it => {
+          const prodObj = db.products.find(p => p.id === it.prodId);
+          const comp = it.company || (prodObj && prodObj.company) || 'Other';
+          if (brandFilter !== 'ALL' && comp !== brandFilter) return;
+          const key = it.prodId || it.name;
+          if (!prodMap[key]) prodMap[key] = { name: it.name, company: comp, pastAmt: 0, pastQty: 0, currAmt: 0, currQty: 0 };
+          if (isCurr) { prodMap[key].currAmt += Number(it.amount || 0); prodMap[key].currQty += Number(it.qty || 0); }
+          if (isPast) { prodMap[key].pastAmt += Number(it.amount || 0); prodMap[key].pastQty += Number(it.qty || 0); }
+        });
+      });
+
+      const rows = Object.values(prodMap).sort((a, b) => (b.currAmt + b.pastAmt) - (a.currAmt + a.pastAmt));
+      let totPast = 0, totCurr = 0;
+      rows.forEach(r => { totPast += r.pastAmt; totCurr += r.currAmt; });
+      const totDiff = totCurr - totPast;
+      const totPct = totPast > 0 ? Math.round((totDiff / totPast) * 100) : (totCurr > 0 ? 100 : 0);
+
+      document.getElementById('sa-past-total').textContent = fmtIntMoney(totPast);
+      document.getElementById('sa-curr-total').textContent = fmtIntMoney(totCurr);
+      const diffCard = document.getElementById('sa-diff-card');
+      const diffEl = document.getElementById('sa-diff-total');
+      diffCard.className = 'kpi-card ' + (totDiff >= 0 ? 'green-top' : 'red-top');
+      diffEl.className = 'kpi-val ' + (totDiff >= 0 ? 'green' : 'red');
+      diffEl.textContent = `${totDiff >= 0 ? '+' : '-'}${fmtIntMoney(Math.abs(totDiff))} (${totDiff >= 0 ? '+' : ''}${totPct}%)`;
+
+      document.getElementById('sa-product-tbody').innerHTML = rows.length
+        ? rows.map(r => {
+            const diff = r.currAmt - r.pastAmt;
+            const maxVal = Math.max(r.pastAmt, r.currAmt, 1);
+            const pastW = Math.round((r.pastAmt / maxVal) * 100);
+            const currW = Math.round((r.currAmt / maxVal) * 100);
+            return `<tr>
+              <td>
+                <strong>${r.name}</strong>
+                <div class="meta-text">${r.company}</div>
+                <div class="cmp-bars">
+                  <div class="cmp-bar-row"><span style="width:22px;">${pastShort}</span><div class="cmp-track"><div class="cmp-fill-past" style="width:${pastW}%;"></div></div></div>
+                  <div class="cmp-bar-row"><span style="width:22px;">${currShort}</span><div class="cmp-track"><div class="cmp-fill-curr" style="width:${currW}%;"></div></div></div>
+                </div>
+              </td>
+              <td class="text-right">${fmtIntMoney(r.pastAmt)}<div class="meta-text">${r.pastQty} qty</div></td>
+              <td class="text-right"><strong>${fmtIntMoney(r.currAmt)}</strong><div class="meta-text">${r.currQty} qty</div></td>
+              <td class="text-right ${diff >= 0 ? 'amt-credit' : 'amt-debit'}">${diff >= 0 ? '↑ +' : '↓ -'}${fmtIntMoney(Math.abs(diff))}</td>
+            </tr>`;
+          }).join('')
+        : '<tr><td colspan="4" class="text-center">தரவுகள் இல்லை</td></tr>';
+    }
+    document.getElementById('sa-tab-root').addEventListener('click', () => switchSalesAnalyticsTab('root'));
+    document.getElementById('sa-tab-product').addEventListener('click', () => switchSalesAnalyticsTab('product'));
+    document.getElementById('sa-month-picker').addEventListener('change', () => {
+      if (activeSalesAnalyticsTab === 'root') renderRootSales();
+      else renderProductSalesComparison();
+    });
+    document.getElementById('btn-sa-this-month').addEventListener('click', () => {
+      document.getElementById('sa-month-picker').value = currentMonthKey();
+      if (activeSalesAnalyticsTab === 'root') renderRootSales();
+      else renderProductSalesComparison();
+    });
+    document.getElementById('sa-beat-filter').addEventListener('change', renderRootSales);
+    document.getElementById('sa-brand-filter').addEventListener('change', renderProductSalesComparison);
+
+    /* ---------------- 7. PROFIT OR LOSS REPORT ---------------- */
+    document.getElementById('pnl-month-picker').value = currentMonthKey();
+    function getItemPurchaseCost(it) {
+      const p = db.products.find(x => x.id === it.prodId);
+      const qty = Number(it.qty || 0);
+      if (it.purchaseRate !== undefined && it.purchaseRate !== null && Number(it.purchaseRate) >= 0) {
+        return qty * Number(it.purchaseRate);
+      }
+      if (!p) return 0;
+      const perPcsPur = Number(p.purchaseRate || 0);
+      if (it.unit === 'PCS') return qty * perPcsPur;
+      if (it.unit === 'BOX') return qty * perPcsPur * Math.max(1, Number(p.pcsPerBox || 1));
+      const basePcsRate = Number(p.ratePcs || 0);
+      const unitRate = Number(it.rate || (it.unit === 'JAR' ? p.rateJar : p.rateSaram) || 0);
+      const factor = (basePcsRate > 0 && unitRate > 0) ? Math.max(1, Math.round(unitRate / basePcsRate)) : 1;
+      return qty * perPcsPur * factor;
+    }
+    function renderProfitLossReport() {
+      if (!db.expenses) db.expenses = {};
+      if (!db.secondaryClaims) db.secondaryClaims = {};
+      const mKey = document.getElementById('pnl-month-picker').value || currentMonthKey();
+      document.getElementById('pnl-header-meta').textContent = `${getMonthLabelFromKey(mKey)} • (Sales − Purchase − Expenses) + Secondary Claims/Incentives`;
+
+      const monthBills = (db.bills || []).filter(b => b.date && b.date.startsWith(mKey));
+      let salesTotal = 0;
+      let purchaseTotal = 0;
+      const itemMap = {};
+      monthBills.forEach(b => {
+        salesTotal += Number(b.grandTotal || 0);
+        (b.items || []).forEach(it => {
+          const sAmt = Number(it.amount || 0);
+          const pAmt = getItemPurchaseCost(it);
+          purchaseTotal += pAmt;
+          const k = it.prodId || it.name;
+          if (!itemMap[k]) itemMap[k] = { name: it.name, company: it.company || '', sales: 0, purchase: 0 };
+          itemMap[k].sales += sAmt;
+          itemMap[k].purchase += pAmt;
+        });
+      });
+
+      const monthlyExpenses = Object.entries(db.expenses || {})
+        .filter(([dateKey]) => dateKey.startsWith(mKey))
+        .reduce((sum, [, val]) => sum + Number((val && val.amount) || 0), 0);
+
+      const savedClaims = Number(db.secondaryClaims[mKey] || 0);
+      document.getElementById('pnl-claims-input').value = savedClaims > 0 ? savedClaims : '';
+      updatePnlDisplayValues(salesTotal, purchaseTotal, monthlyExpenses, savedClaims);
+
+      const rows = Object.values(itemMap).sort((a, b) => (b.sales - b.purchase) - (a.sales - a.purchase));
+      document.getElementById('pnl-items-tbody').innerHTML = rows.length
+        ? rows.map(r => {
+            const margin = r.sales - r.purchase;
+            return `<tr>
+              <td><strong>${r.name}</strong><div class="meta-text">${r.company}</div></td>
+              <td class="text-right">${fmtMoney(r.sales)}</td>
+              <td class="text-right">${fmtMoney(r.purchase)}</td>
+              <td class="text-right ${margin >= 0 ? 'amt-credit' : 'amt-debit'}">${fmtMoney(margin)}</td>
+            </tr>`;
+          }).join('')
+        : '<tr><td colspan="4" class="text-center">இந்த மாதத்தில் பில்கள் இல்லை</td></tr>';
+    }
+    let _lastPnlMetrics = { salesTotal: 0, purchaseTotal: 0, monthlyExpenses: 0 };
+    function updatePnlDisplayValues(salesTotal, purchaseTotal, monthlyExpenses, claims) {
+      _lastPnlMetrics = { salesTotal, purchaseTotal, monthlyExpenses };
+      const gross = salesTotal - purchaseTotal;
+      const net = (salesTotal - purchaseTotal - monthlyExpenses) + claims;
+      document.getElementById('pnl-sales-total').textContent = fmtMoney(salesTotal);
+      document.getElementById('pnl-purchase-total').textContent = fmtMoney(purchaseTotal);
+      document.getElementById('pnl-gross-margin').textContent = fmtMoney(gross);
+      document.getElementById('pnl-expense-total').textContent = fmtMoney(monthlyExpenses);
+      document.getElementById('pnl-claims-display').textContent = fmtMoney(claims);
+      const resCard = document.getElementById('pnl-result-card');
+      const resLabel = document.getElementById('pnl-result-label');
+      const resVal = document.getElementById('pnl-net-value');
+      const netLine = document.getElementById('pnl-net-line');
+      resCard.className = 'pnl-result-card ' + (net >= 0 ? 'profit' : 'loss');
+      resLabel.textContent = net >= 0 ? 'NET PROFIT (லாபம்)' : 'NET LOSS (நட்டம்)';
+      const formatted = (net < 0 ? '-' : '') + fmtMoney(Math.abs(net));
+      resVal.textContent = formatted;
+      netLine.textContent = formatted;
+      netLine.style.color = net >= 0 ? 'var(--success)' : 'var(--danger)';
+    }
+    document.getElementById('pnl-month-picker').addEventListener('change', renderProfitLossReport);
+    document.getElementById('btn-pnl-current-month').addEventListener('click', () => {
+      document.getElementById('pnl-month-picker').value = currentMonthKey();
+      renderProfitLossReport();
+    });
+    document.getElementById('pnl-claims-input').addEventListener('input', () => {
+      const claims = Math.max(0, Number(document.getElementById('pnl-claims-input').value) || 0);
+      updatePnlDisplayValues(_lastPnlMetrics.salesTotal, _lastPnlMetrics.purchaseTotal, _lastPnlMetrics.monthlyExpenses, claims);
+    });
+    document.getElementById('btn-pnl-save-claims').addEventListener('click', () => {
+      const mKey = document.getElementById('pnl-month-picker').value || currentMonthKey();
+      const claims = Math.max(0, Number(document.getElementById('pnl-claims-input').value) || 0);
+      if (!db.secondaryClaims) db.secondaryClaims = {};
+      db.secondaryClaims[mKey] = Number(claims.toFixed(2));
+      saveData();
+      updatePnlDisplayValues(_lastPnlMetrics.salesTotal, _lastPnlMetrics.purchaseTotal, _lastPnlMetrics.monthlyExpenses, db.secondaryClaims[mKey]);
+      showToast('Secondary Claims / Incentives சேமிக்கப்பட்டது ✅');
+    });
+    document.getElementById('btn-wa-pnl').addEventListener('click', () => {
+      const mKey = document.getElementById('pnl-month-picker').value || currentMonthKey();
+      const claims = Number((db.secondaryClaims && db.secondaryClaims[mKey]) || 0);
+      const msg = `*${db.company.name} — Profit or Loss (${getMonthLabelFromKey(mKey)})*\nSales Total: ${fmtMoney(_lastPnlMetrics.salesTotal)}\nPurchase Total: ${fmtMoney(_lastPnlMetrics.purchaseTotal)}\nMonthly Expenses: ${fmtMoney(_lastPnlMetrics.monthlyExpenses)}\nSecondary Claims/Incentives: ${fmtMoney(claims)}\n*${document.getElementById('pnl-result-label').textContent}: ${document.getElementById('pnl-net-value').textContent}*`;
+      openWaShareModal({ elementId: 'rep-view-pnl', fileName: `profit-loss-${mKey}`, phone: '', text: msg });
     });
 
     /* ---------------- 4. GST FILING REPORT ---------------- */
@@ -3211,9 +4166,14 @@ function submitLoginGate() {
     return;
   }
 
-  sessionStorage.setItem('he_logged_in_user', JSON.stringify(matched));
+  currentUserRole = matched.role === 'ADMIN' ? 'ADMIN' : 'STAFF';
+  currentUserName = currentUserRole === 'ADMIN' ? 'Admin' : (matched.name || matched.username);
+  localStorage.setItem('he_user_role', currentUserRole);
+  localStorage.setItem('he_user_name', currentUserName);
+  sessionStorage.setItem('he_logged_in_user', JSON.stringify({ ...matched, role: currentUserRole, name: currentUserName }));
+  applyRoleUI();
   document.getElementById('login-gate-overlay').style.display = 'none';
-  showToast(`வணக்கம் ${matched.name}! உள்நுழைந்தது ✅`);
+  showToast(`வணக்கம் ${currentUserName}! உள்நுழைந்தது ✅`);
 }
 
 function sendResetOtp() {
@@ -3375,9 +4335,15 @@ renderBookingProducts = function() {
         isUpdatingFromCloud = true;
         try {
           db = JSON.parse(cloudData.payload);
+          if (!db.salesReturns) db.salesReturns = [];
+          if (!db.dailyTargets) db.dailyTargets = {};
+          if (!db.aiNotes) db.aiNotes = [];
+          if (!db.expenses) db.expenses = {};
+          if (!db.secondaryClaims) db.secondaryClaims = {};
           localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
           if (typeof renderHeader === 'function') renderHeader();
           if (typeof renderDashboard === 'function') renderDashboard();
+          if (typeof applyRoleUI === 'function') applyRoleUI();
         } catch (err) {
           console.error("Cloud data parse error:", err);
         }

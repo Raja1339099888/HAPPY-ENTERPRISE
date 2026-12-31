@@ -5451,6 +5451,48 @@ renderBookingProducts = function() {
     }
   });
 </script>
+  // ஆப் ஓபன் செய்ததும் லொகேஷன் அனுமதி கேட்டு Live Tracking தொடங்கும் பகுதி
+function startLiveLocationTracking() {
+  if ("geolocation" in navigator) {
+    navigator.geolocation.watchPosition(
+      (position) => {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        const staffName = localStorage.getItem("staffName") || "Staff_1";
+
+        // Firebase-ல் உங்கள் staffLocDocRef டாக்குமெண்டில் அப்டேட் செய்கிறது
+        if (typeof setDoc === "function" && typeof staffLocDocRef !== "undefined") {
+          setDoc(staffLocDocRef, {
+            [staffName]: {
+              latitude: lat,
+              longitude: lng,
+              lat: lat,
+              lng: lng,
+              status: "online",
+              updatedAt: new Date().toISOString()
+            }
+          }, { merge: true });
+        }
+        console.log("Live Location updated:", lat, lng);
+      },
+      (error) => {
+        console.error("Location error:", error);
+        alert("தயவுசெய்து மொபைல் Settings-ல் Location (GPS) ஆன் செய்யவும்!");
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 10000,
+        timeout: 15000
+      }
+    );
+  }
+}
+
+// ஆப் லோட் ஆனவுடன் தானாகவே அனுமதி கேட்கும்
+window.addEventListener("load", () => {
+  startLiveLocationTracking();
+});
+
 
 </body>
 </html>

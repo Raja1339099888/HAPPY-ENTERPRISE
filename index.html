@@ -441,23 +441,18 @@
     }
     .paper-btn:active { background: var(--primary-light); border-color: var(--primary); }
 
-    /* Pure Black & White A5 Portrait Single-Page TAX INVOICE */
+    /* Pure Black & White Responsive TAX INVOICE (No fixed paper size) */
     .bw-invoice {
-      width: 100%; max-width: 138mm; min-height: 196mm; box-sizing: border-box;
+      width: 100%; max-width: 680px; height: auto; min-height: auto; box-sizing: border-box;
       border: 2px solid #000 !important; padding: 0; background: #fff; color: #000;
       font-family: Arial, Helvetica, sans-serif;
-      font-size: 9.5px; line-height: 1.25; overflow: hidden; margin: 0 auto 10px;
+      font-size: 11px; line-height: 1.25; overflow: visible !important; margin: 0 auto 10px;
       display: flex; flex-direction: column;
     }
-    .bw-invoice.a5-capture {
-      width: 536px !important; max-width: 536px !important;
-      height: 776px !important; min-height: 776px !important;
-      margin: 0 !important;
-    }
-    .bw-invoice.bw-dense { font-size: 8.4px; line-height: 1.18; }
-    .bw-invoice.bw-ultra { font-size: 7.4px; line-height: 1.12; }
+    .bw-invoice.bw-dense { font-size: 10px; line-height: 1.2; }
+    .bw-invoice.bw-ultra { font-size: 9px; line-height: 1.15; }
     .bw-top-strip {
-      text-align: center; font-weight: 900; font-size: 13px; letter-spacing: 1.2px;
+      text-align: center; font-weight: 900; font-size: 14px; letter-spacing: 1.2px;
       border-bottom: 1.5px solid #000; padding: 5px 8px; margin: 0; text-transform: uppercase;
       background: #fff; color: #000;
     }
@@ -466,35 +461,34 @@
       border-bottom: 1.5px solid #000; padding: 0; margin: 0;
     }
     .bw-left {
-      border-right: 1.5px solid #000; padding: 6px 7px;
+      border-right: 1.5px solid #000; padding: 6px 8px;
       word-break: break-word; overflow-wrap: anywhere;
     }
     .bw-right {
-      text-align: left; padding: 6px 7px;
+      text-align: left; padding: 6px 8px;
       word-break: break-word; overflow-wrap: anywhere;
     }
-    .bw-company-name { font-size: 12.5px; font-weight: 900; text-transform: uppercase; line-height: 1.2; margin-bottom: 2px; }
-    .bw-billto-label { font-size: 8.5px; font-weight: 800; text-decoration: underline; margin-bottom: 2px; }
-    .bw-shop-name { font-weight: 900; font-size: 11px; line-height: 1.2; }
-    .bw-bill-meta { margin-top: 3px; font-size: 9px; border-top: 1px dashed #000; padding-top: 2px; }
+    .bw-company-name { font-size: 13px; font-weight: 900; text-transform: uppercase; line-height: 1.2; margin-bottom: 2px; }
+    .bw-billto-label { font-size: 9px; font-weight: 800; text-decoration: underline; margin-bottom: 2px; }
+    .bw-shop-name { font-weight: 900; font-size: 11.5px; line-height: 1.2; }
+    .bw-bill-meta { margin-top: 3px; font-size: 9.5px; border-top: 1px dashed #000; padding-top: 2px; }
     .bw-table-area {
-      flex: 1 1 auto; display: flex; flex-direction: column;
-      min-height: 0; width: 100%;
+      flex: 0 0 auto; display: block; width: 100%; overflow: visible;
     }
     .bw-inv-table {
-      width: 100%; height: 100%; flex: 1 1 auto;
+      width: 100%; height: auto;
       border-collapse: collapse; table-layout: fixed;
-      margin: 0; font-size: 9px;
+      margin: 0; font-size: 10px;
       border-bottom: 1.5px solid #000;
     }
-    .bw-invoice.bw-dense .bw-inv-table { font-size: 8px; }
-    .bw-invoice.bw-ultra .bw-inv-table { font-size: 7px; }
+    .bw-invoice.bw-dense .bw-inv-table { font-size: 9.2px; }
+    .bw-invoice.bw-ultra .bw-inv-table { font-size: 8.4px; }
     .bw-inv-table th {
       border-left: 1px solid #000;
       border-right: 1px solid #000;
       border-bottom: 1.5px solid #000;
       border-top: none;
-      padding: 4px 2px; color: #000;
+      padding: 3px 4px; line-height: 1.25; height: auto; color: #000;
       background: #fff; font-weight: 800; text-align: center;
       word-break: break-word; overflow-wrap: anywhere;
     }
@@ -502,20 +496,22 @@
       border-left: 1px solid #000;
       border-right: 1px solid #000;
       border-top: none;
-      border-bottom: none;
+      border-bottom: 1px solid #e2e8f0;
       height: auto;
-      padding: 4px 6px; color: #000;
+      padding: 3px 4px; line-height: 1.25; color: #000;
       word-break: break-word; overflow-wrap: anywhere;
       vertical-align: top;
     }
-    .bw-inv-table tbody tr:not(.bw-spacer-row) { height: 1px; }
-    .bw-invoice.bw-dense .bw-inv-table td { padding: 2.5px 4px; }
-    .bw-invoice.bw-ultra .bw-inv-table td { padding: 1.5px 3px; }
+    .bw-inv-table tbody tr:last-child td { border-bottom: none; }
+    .bw-invoice.bw-dense .bw-inv-table td { padding: 2.5px 3.5px; line-height: 1.2; }
+    .bw-invoice.bw-ultra .bw-inv-table td { padding: 2px 3px; line-height: 1.15; }
     .bw-inv-table tr th:first-child, .bw-inv-table tr td:first-child { border-left: none; }
     .bw-inv-table tr th:last-child, .bw-inv-table tr td:last-child { border-right: none; }
-    .bw-inv-table tr.bw-spacer-row { height: 100%; }
-    .bw-inv-table tr.bw-spacer-row td { height: 100%; padding: 0; min-height: 20px; }
-    .bw-bottom-block { margin-top: auto; width: 100%; flex: 0 0 auto; }
+    .bw-inv-table tr.bw-spacer-row { display: none; }
+    .bw-bottom-block {
+      width: 100%; flex: 0 0 auto; overflow: visible;
+      page-break-inside: avoid; break-inside: avoid;
+    }
     .bw-total-qty-row {
       display: flex; justify-content: space-between; align-items: center;
       padding: 4px 8px; border-bottom: 1.5px solid #000;
@@ -538,6 +534,7 @@
     }
     .bw-gst-box {
       border-bottom: 1.5px solid #000; padding: 0; margin: 0;
+      overflow: visible; page-break-inside: avoid; break-inside: avoid;
     }
     .bw-gst-title {
       font-size: 8.5px; font-weight: 800; text-transform: uppercase;
@@ -667,26 +664,28 @@
       body.print-bill-a5 #batch-print-area { display: none !important; }
       body.print-bill-a5 .modal-overlay.open { position: static !important; background: transparent !important; display: block !important; padding: 0 !important; }
       body.print-bill-a5 .modal-sheet { max-height: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; border-radius: 0 !important; overflow: visible !important; }
+      body.print-bill-a5 #receipt-content { overflow: visible !important; height: auto !important; }
       body.print-bill-a5 .bw-invoice {
         border: 2px solid #000 !important; margin: 0 auto !important;
-        width: 100% !important; max-width: 138mm !important;
-        height: 198mm !important; min-height: 198mm !important; max-height: 198mm !important;
-        page-break-inside: avoid !important; break-inside: avoid !important;
+        width: 100% !important; max-width: 100% !important;
+        height: auto !important; min-height: auto !important; max-height: none !important;
+        overflow: visible !important;
         page-break-after: always; break-after: page;
-        overflow: hidden !important;
       }
       body.print-bill-a5 .bw-invoice:last-child { page-break-after: auto; break-after: auto; }
+      body.print-bill-a5 .bw-bottom-block,
+      body.print-bill-a5 .bw-gst-box,
+      body.print-bill-a5 .bw-signs { page-break-inside: avoid !important; break-inside: avoid !important; }
 
       body.print-batch-a5 .main-view,
       body.print-batch-a5 .modal-overlay { display: none !important; }
-      body.print-batch-a5 #batch-print-area { display: block !important; margin: 0 !important; padding: 0 !important; }
-      body.print-batch-a5 .batch-page { page-break-after: always; break-after: page; margin: 0 !important; padding: 0 !important; }
+      body.print-batch-a5 #batch-print-area { display: block !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
+      body.print-batch-a5 .batch-page { page-break-after: always; break-after: page; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
       body.print-batch-a5 .batch-page .bw-invoice {
         border: 2px solid #000 !important; margin: 0 auto !important;
-        width: 100% !important; max-width: 138mm !important;
-        height: 198mm !important; min-height: 198mm !important; max-height: 198mm !important;
-        page-break-inside: avoid !important; break-inside: avoid !important;
-        overflow: hidden !important;
+        width: 100% !important; max-width: 100% !important;
+        height: auto !important; min-height: auto !important; max-height: none !important;
+        overflow: visible !important;
       }
       body.print-batch-a5 .batch-page:last-child { page-break-after: auto; break-after: auto; }
 
@@ -702,7 +701,7 @@
       body.print-ledger-a4 .modal-sheet { max-height: none !important; box-shadow: none !important; padding: 0 !important; max-width: 100% !important; }
     }
   </style>
-  <style id="dynamic-print-page">@page { size: A5 portrait; margin: 5mm; }</style>
+  <style id="dynamic-print-page">@page { margin: 8mm; }</style>
 </head>
 <body>
   <!-- ==================== LOGIN GATE PAGE (BEFORE DASHBOARD) ==================== -->
@@ -1850,20 +1849,21 @@
     </div>
   </div>
 
-  <!-- A5 Portrait Tax Invoice Image Preview Modal -->
+  <!-- Tax Invoice Image Preview Modal -->
   <div id="modal-bill-image-preview" class="modal-overlay" onclick="if(event.target===this) closeModal('modal-bill-image-preview')">
     <div class="modal-sheet" style="max-height:95vh;">
       <div class="modal-head no-print">
-        <div class="modal-title">🖼 Tax Invoice Image Preview (A5 Portrait)</div>
+        <div class="modal-title">🖼 Tax Invoice Image Preview</div>
         <button type="button" class="modal-close" data-close="modal-bill-image-preview">×</button>
       </div>
       <div id="bill-img-preview-status" class="meta-text" style="text-align:center; margin-bottom:8px;">Image தயாராகிறது...</div>
       <div style="text-align:center; background:#e2e8f0; border-radius:10px; padding:8px; max-height:62vh; overflow:auto;">
-        <img id="bill-img-preview-el" src="" alt="A5 Portrait Tax Invoice" style="max-width:100%; height:auto; background:#fff; border:1px solid #94a3b8; border-radius:4px; display:none; margin:0 auto;">
+        <img id="bill-img-preview-el" src="" alt="Tax Invoice Preview" style="max-width:100%; height:auto; background:#fff; border:1px solid #94a3b8; border-radius:4px; display:none; margin:0 auto;">
       </div>
-      <div class="toolbar-row no-print" style="margin-top:10px;">
-        <button type="button" class="btn btn-outline" style="flex:1;" id="btn-bill-img-download" onclick="downloadPreviewedBillImage()">⬇ Download PNG</button>
-        <button type="button" class="btn btn-success" style="flex:1;" id="btn-bill-img-share" onclick="sharePreviewedBillImage()">💬 Share (WhatsApp)</button>
+      <div class="toolbar-row no-print" style="margin-top:10px; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline" style="flex:1; min-width:110px;" id="btn-bill-img-download" onclick="downloadPreviewedBillImage()">⬇ Download PNG</button>
+        <button type="button" class="btn btn-primary" style="flex:1; min-width:110px;" id="btn-bill-img-pdf-download" onclick="downloadPreviewedBillPdf()">⬇ Download PDF</button>
+        <button type="button" class="btn btn-success" style="flex:1; min-width:120px;" id="btn-bill-img-share" onclick="sharePreviewedBillImage()">💬 Share (WhatsApp)</button>
       </div>
     </div>
   </div>
@@ -1877,7 +1877,7 @@
       </div>
       <p style="font-size:12.5px; line-height:1.6;">
         1. உங்கள் மொபைலும் பிரிண்டரும் ஒரே <strong>WiFi</strong>-இல் இணைந்திருப்பதை உறுதி செய்யவும்.<br>
-        2. <strong>Print</strong> பட்டனை அழுத்தியதும் நேரடியாக <strong>A5 Portrait (5mm margin)</strong> அளவில் பிரிண்ட் ஆகும்.
+        2. <strong>Print</strong> பட்டனை அழுத்தியதும் எந்த paper size-க்கும் ஏற்ப முழு பில் (GST Detail உட்பட) தெளிவாக பிரிண்ட் ஆகும்.
       </p>
     </div>
   </div>
@@ -2058,6 +2058,21 @@
         <button type="button" class="btn btn-outline btn-sm" onclick="renderStaffTracking()">↻ Refresh</button>
       </div>
       <div id="staff-track-list" style="max-height:66vh; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Staff GPS Permission Alert Popup -->
+  <div id="modal-gps-alert" class="modal-overlay center-popup">
+    <div class="modal-sheet" style="text-align:center;">
+      <div style="font-size:32px; margin-bottom:6px;">📍⚠️</div>
+      <div style="font-size:15px; font-weight:900; color:var(--danger); margin-bottom:6px;">Location (GPS) Permission தேவை!</div>
+      <div id="gps-alert-msg" style="font-size:12.5px; color:#334155; line-height:1.5; margin-bottom:14px;">
+        Live Tracking-க்காக உங்கள் மொபைலில் Location (GPS) ஆன் செய்து <strong>Allow</strong> செய்யவும்.
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal('modal-gps-alert')">சரி</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="closeModal('modal-gps-alert'); if(activeStaffSession) startStaffTracking(activeStaffSession);">🔄 மீண்டும் முயற்சி</button>
+      </div>
     </div>
   </div>
 
@@ -2306,6 +2321,8 @@
     let currentTab = 'dashboard';
     let staffGeoWatchId = null;
     let lastStaffGeoPushAt = 0;
+    let activeStaffSession = null;
+    let gpsDeniedShownForSession = false;
     let liveStaffLocations = (() => {
       try { const r = localStorage.getItem(STAFF_LOC_STORAGE_KEY); if (r) return JSON.parse(r); } catch (e) {}
       return {};
@@ -2343,10 +2360,12 @@
     });
 
     function startStaffTracking(userObj) {
-      stopStaffTracking();
+      stopStaffTracking(false);
       if (!userObj || userObj.role !== 'STAFF') return;
+      activeStaffSession = userObj;
+      gpsDeniedShownForSession = false;
       if (!navigator.geolocation) {
-        showToast('இந்த மொபைலில் GPS ஆதரவு இல்லை');
+        showGpsAlert('இந்த மொபைல்/பிரவுசரில் GPS (Geolocation) ஆதரவு இல்லை.');
         return;
       }
       const staffId = userObj.id || ('stf_' + String(userObj.username || 'staff').toLowerCase().replace(/[^a-z0-9_]/g, ''));
@@ -2354,15 +2373,20 @@
       const username = userObj.username || staffId;
       const pushPos = (pos, force) => {
         const now = Date.now();
-        if (!force && (now - lastStaffGeoPushAt < 18000)) return;
+        if (!force && (now - lastStaffGeoPushAt < 4500)) return;
         lastStaffGeoPushAt = now;
+        const latVal = Number(pos.coords.latitude.toFixed(6));
+        const lngVal = Number(pos.coords.longitude.toFixed(6));
         const entry = {
           staffId,
           name: staffName,
           username,
-          lat: Number(pos.coords.latitude.toFixed(6)),
-          lng: Number(pos.coords.longitude.toFixed(6)),
+          latitude: latVal,
+          longitude: lngVal,
+          lat: latVal,
+          lng: lngVal,
           accuracy: Math.round(pos.coords.accuracy || 0),
+          status: 'online',
           updatedAt: new Date().toISOString()
         };
         liveStaffLocations[staffId] = entry;
@@ -2370,21 +2394,59 @@
         if (window.saveStaffLocationToCloud) window.saveStaffLocationToCloud(staffId, entry);
       };
       try {
-        navigator.geolocation.getCurrentPosition(pos => pushPos(pos, true), () => {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 });
         staffGeoWatchId = navigator.geolocation.watchPosition(
-          pos => pushPos(pos, false),
+          pos => pushPos(pos, lastStaffGeoPushAt === 0),
           err => {
-            if (err && err.code === 1) showToast('GPS அனுமதி வழங்கவும் (Live Tracking)');
+            if (err && err.code === 1) {
+              showToast('GPS Permission denied! Location ஆன் செய்யவும்.');
+              if (!gpsDeniedShownForSession) {
+                gpsDeniedShownForSession = true;
+                showGpsAlert('Location (GPS) Permission மறுக்கப்பட்டுள்ளது! Live Tracking-க்காக உங்கள் மொபைல் Settings-இல் Location ஆன் செய்து, இந்த ஆப்பிற்கு Allow வழங்கவும்.');
+              }
+            } else if (err && err.code === 2) {
+              showToast('GPS signal கிடைக்கவில்லை. மொபைல் Location ஆன் செய்துள்ளதா என சரிபார்க்கவும்.');
+            }
           },
-          { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 }
+          { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
         );
       } catch (e) {}
     }
 
-    function stopStaffTracking() {
+    function showGpsAlert(msg) {
+      const msgEl = document.getElementById('gps-alert-msg');
+      if (msgEl && msg) msgEl.textContent = msg;
+      openModal('modal-gps-alert');
+    }
+
+    function stopStaffTracking(markOffline) {
       if (staffGeoWatchId !== null && navigator.geolocation) {
         try { navigator.geolocation.clearWatch(staffGeoWatchId); } catch (e) {}
         staffGeoWatchId = null;
+      }
+      if (markOffline) {
+        let sess = activeStaffSession;
+        if (!sess) {
+          try {
+            const raw = localStorage.getItem(SESSION_STORAGE_KEY) || sessionStorage.getItem('he_logged_in_user');
+            if (raw) sess = JSON.parse(raw);
+          } catch (e) {}
+        }
+        if (sess && sess.role === 'STAFF') {
+          const staffId = sess.id || ('stf_' + String(sess.username || 'staff').toLowerCase().replace(/[^a-z0-9_]/g, ''));
+          const prev = (liveStaffLocations && liveStaffLocations[staffId]) || {};
+          const offlineEntry = Object.assign({}, prev, {
+            staffId,
+            name: sess.name || prev.name || sess.username || 'Staff',
+            username: sess.username || prev.username || staffId,
+            status: 'offline',
+            updatedAt: new Date().toISOString()
+          });
+          liveStaffLocations[staffId] = offlineEntry;
+          try { localStorage.setItem(STAFF_LOC_STORAGE_KEY, JSON.stringify(liveStaffLocations)); } catch (e) {}
+          if (window.saveStaffLocationToCloud) window.saveStaffLocationToCloud(staffId, offlineEntry);
+        }
+        activeStaffSession = null;
+        lastStaffGeoPushAt = 0;
       }
     }
 
@@ -2411,9 +2473,10 @@
       const auth = (typeof getAuthAccounts === 'function') ? getAuthAccounts() : { staff: [] };
       const allLocs = liveStaffLocations || {};
       const staffEntries = Object.values(allLocs).sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+      const onlineCount = staffEntries.filter(l => l && l.status === 'online').length;
       if (cardSum) {
         if (!staffEntries.length) cardSum.textContent = 'இன்னும் GPS location எதுவும் பெறப்படவில்லை';
-        else cardSum.textContent = `${staffEntries.length} Staff location(s) • கடைசி அப்டேட்: ${formatTimeAgo(staffEntries[0].updatedAt)}`;
+        else cardSum.textContent = `🟢 ${onlineCount} Online / ${staffEntries.length} Staff • கடைசி அப்டேட்: ${formatTimeAgo(staffEntries[0].updatedAt)}`;
       }
       const listEl = document.getElementById('staff-track-list');
       if (!listEl) return;
@@ -2436,24 +2499,32 @@
       }
       listEl.innerHTML = rows.map(r => {
         const loc = r.loc;
-        if (!loc || !loc.lat || !loc.lng) {
+        const latVal = loc ? (loc.latitude != null ? loc.latitude : loc.lat) : null;
+        const lngVal = loc ? (loc.longitude != null ? loc.longitude : loc.lng) : null;
+        const isOnline = loc && loc.status === 'online';
+        const isOffline = loc && loc.status === 'offline';
+        const statusBadge = isOnline
+          ? '<span class="badge badge-green" style="font-size:10px;">ONLINE</span>'
+          : (isOffline ? '<span class="badge" style="background:#e2e8f0; color:#475569; font-size:10px;">OFFLINE</span>' : '<span class="badge badge-blue" style="font-size:10px;">Waiting GPS</span>');
+        if (!loc || latVal == null || lngVal == null) {
           return `<div class="staff-loc-item">
             <div>
-              <div style="font-weight:800; font-size:13px;"><span class="live-dot off"></span>${r.name}</div>
+              <div style="font-weight:800; font-size:13px;"><span class="live-dot ${isOnline ? '' : 'off'}"></span>${r.name} ${statusBadge}</div>
               <div class="meta-text">ID: ${r.username} • இன்னும் GPS அப்டேட் வரவில்லை</div>
             </div>
-            <span class="badge badge-blue">Waiting GPS</span>
+            ${statusBadge}
           </div>`;
         }
         const ageMin = (Date.now() - new Date(loc.updatedAt || 0).getTime()) / 60000;
-        const dotCls = ageMin <= 10 ? '' : 'stale';
-        const mapsPin = `https://www.google.com/maps?q=${loc.lat},${loc.lng}`;
-        const mapsDir = `https://www.google.com/maps/dir/?api=1&destination=${loc.lat},${loc.lng}`;
+        const dotCls = isOffline ? 'off' : (isOnline ? '' : (ageMin <= 10 ? '' : 'stale'));
+        const statusColor = isOffline ? '#64748b' : (isOnline || ageMin <= 10 ? 'var(--success)' : '#b45309');
+        const mapsPin = `https://www.google.com/maps?q=${latVal},${lngVal}`;
+        const mapsDir = `https://www.google.com/maps/dir/?api=1&destination=${latVal},${lngVal}`;
         return `<div class="staff-loc-item">
           <div style="flex:1; min-width:170px;">
-            <div style="font-weight:800; font-size:13px;"><span class="live-dot ${dotCls}"></span>${r.name} <span class="meta-text">(${r.username})</span></div>
-            <div class="meta-text">📍 ${Number(loc.lat).toFixed(5)}, ${Number(loc.lng).toFixed(5)}${loc.accuracy ? ` • ±${loc.accuracy}m` : ''}</div>
-            <div class="meta-text" style="color:${ageMin <= 10 ? 'var(--success)' : '#b45309'}; font-weight:700;">🕒 ${formatTimeAgo(loc.updatedAt)}</div>
+            <div style="font-weight:800; font-size:13px; display:flex; align-items:center; gap:5px; flex-wrap:wrap;"><span><span class="live-dot ${dotCls}"></span>${r.name}</span> <span class="meta-text">(${r.username})</span> ${statusBadge}</div>
+            <div class="meta-text">📍 ${Number(latVal).toFixed(5)}, ${Number(lngVal).toFixed(5)}${loc.accuracy ? ` • ±${loc.accuracy}m` : ''}</div>
+            <div class="meta-text" style="color:${statusColor}; font-weight:700;">🕒 ${isOffline ? 'Last seen: ' : ''}${formatTimeAgo(loc.updatedAt)}</div>
           </div>
           <div style="display:flex; gap:5px;">
             <a class="btn btn-primary btn-sm" href="${mapsPin}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">🗺 Map Pin</a>
@@ -2482,7 +2553,7 @@
       if (gate) gate.style.display = 'none';
       lockBackButtonHistory();
       if (currentUserRole === 'STAFF') startStaffTracking(sessionObj);
-      else stopStaffTracking();
+      else stopStaffTracking(false);
       if (currentUserRole === 'ADMIN') renderStaffTracking();
       renderDashboard();
     }
@@ -2524,7 +2595,7 @@
     }
 
     function logoutAndExit() {
-      stopStaffTracking();
+      stopStaffTracking(true);
       isUserLoggedIn = false;
       try { closeDrawer(); } catch (e) {}
       document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
@@ -2559,6 +2630,7 @@
     let csSelectedIds = new Set();
     let largeFontOn = false;
     let previewedBillImgDataUrl = '';
+    let previewedBillCanvas = null;
     let previewedBillFileName = 'tax-invoice';
     let previewedBillPhone = '';
     let previewedBillText = '';
@@ -2638,9 +2710,9 @@
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     document.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', () => closeModal(el.dataset.close)));
 
-    /* ---------------- DIRECT A5 PORTRAIT PRINT (SINGLE PRINT BUTTON) ---------------- */
+    /* ---------------- DIRECT BILL PRINT (NO FIXED PAPER SIZE) ---------------- */
     function executeDirectPrint(mode) {
-      document.getElementById('dynamic-print-page').textContent = `@page { size: A5 portrait; margin: 5mm; }`;
+      document.getElementById('dynamic-print-page').textContent = `@page { margin: 8mm; }`;
       document.body.classList.remove('print-bill-a5', 'print-report-a4', 'print-ledger-a4', 'print-batch-a5');
       document.body.classList.add(mode);
       setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove(mode), 600); }, 120);
@@ -2658,38 +2730,47 @@
       cloneWrap.style.position = 'fixed';
       cloneWrap.style.left = '-9999px';
       cloneWrap.style.top = '0';
-      cloneWrap.style.width = '560px';
+      cloneWrap.style.width = '680px';
       cloneWrap.style.padding = '12px';
+      cloneWrap.style.boxSizing = 'border-box';
       cloneWrap.style.background = '#ffffff';
       cloneWrap.style.color = '#000000';
+      cloneWrap.style.overflow = 'visible';
       cloneWrap.innerHTML = typeof sourceEl === 'string' ? sourceEl : sourceEl.innerHTML;
       const invoices = cloneWrap.querySelectorAll('.bw-invoice');
       invoices.forEach(inv => {
-        inv.style.width = '536px';
-        inv.style.maxWidth = '536px';
-        inv.style.height = '776px';
-        inv.style.minHeight = '776px';
-        inv.classList.add('a5-capture');
+        inv.style.width = '100%';
+        inv.style.maxWidth = '100%';
+        inv.style.height = 'auto';
+        inv.style.minHeight = 'auto';
+        inv.style.maxHeight = 'none';
+        inv.style.overflow = 'visible';
+        inv.style.margin = '0 auto';
       });
       document.body.appendChild(cloneWrap);
       try {
-        invoices.forEach(inv => {
-          const area = inv.querySelector('.bw-table-area');
-          const table = inv.querySelector('.bw-inv-table');
-          const spacer = inv.querySelector('.bw-spacer-row');
-          if (area && table && spacer) {
-            spacer.style.display = 'none';
-            const usedH = table.offsetHeight;
-            spacer.style.display = '';
-            const remH = Math.max(0, area.clientHeight - usedH);
-            spacer.style.height = remH + 'px';
-            spacer.querySelectorAll('td').forEach(td => { td.style.height = remH + 'px'; });
-          }
+        return await html2canvas(cloneWrap, {
+          scale: 2,
+          useCORS: true,
+          scrollY: 0,
+          backgroundColor: '#ffffff'
         });
-        return await html2canvas(cloneWrap, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
       } finally {
         if (cloneWrap.parentNode) document.body.removeChild(cloneWrap);
       }
+    }
+    function buildUnclippedInvoicePdf(canvas) {
+      const { jsPDF } = window.jspdf || {};
+      if (!jsPDF) return null;
+      const margin = 6;
+      const contentW = 190;
+      const contentH = (canvas.height * contentW) / canvas.width;
+      const pdfW = contentW + (margin * 2);
+      const pdfH = Math.max(80, contentH + (margin * 2));
+      const orientation = pdfW > pdfH ? 'l' : 'p';
+      const pdf = new jsPDF({ orientation, unit: 'mm', format: [pdfW, pdfH] });
+      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', margin, margin, contentW, contentH);
+      return pdf;
     }
     async function shareCanvasAs(format) {
       closeModal('modal-wa-share');
@@ -2700,7 +2781,7 @@
       try {
         const canvas = pendingWaShare.isA5Invoice
           ? await captureA5InvoiceCanvas(el)
-          : await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+          : await html2canvas(el, { scale: 2, useCORS: true, scrollY: 0, backgroundColor: '#ffffff' });
         if (format === 'image') {
           const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
           const file = new File([blob], `${pendingWaShare.fileName}.png`, { type: 'image/png' });
@@ -2711,14 +2792,20 @@
             window.open(waUrl, '_blank');
           }
         } else {
-          const imgData = canvas.toDataURL('image/png');
-          const { jsPDF } = window.jspdf;
-          const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: pendingWaShare.isA5Invoice ? 'a5' : 'a4' });
-          const margin = pendingWaShare.isA5Invoice ? 5 : 8;
-          const pw = pdf.internal.pageSize.getWidth() - (margin * 2);
-          const ph = (canvas.height * pw) / canvas.width;
-          const maxH = pdf.internal.pageSize.getHeight() - (margin * 2);
-          pdf.addImage(imgData, 'PNG', margin, margin, pw, Math.min(ph, maxH));
+          let pdf;
+          if (pendingWaShare.isA5Invoice) {
+            pdf = buildUnclippedInvoicePdf(canvas);
+          } else {
+            const imgData = canvas.toDataURL('image/png');
+            const { jsPDF } = window.jspdf;
+            pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+            const margin = 8;
+            const pw = pdf.internal.pageSize.getWidth() - (margin * 2);
+            const ph = (canvas.height * pw) / canvas.width;
+            const maxH = pdf.internal.pageSize.getHeight() - (margin * 2);
+            pdf.addImage(imgData, 'PNG', margin, margin, pw, Math.min(ph, maxH));
+          }
+          if (!pdf) { showToast('jsPDF கிடைக்கவில்லை!'); return; }
           const pdfBlob = pdf.output('blob');
           const file = new File([pdfBlob], `${pendingWaShare.fileName}.pdf`, { type: 'application/pdf' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -2746,7 +2833,7 @@
 
       const tempDiv = document.createElement('div');
       tempDiv.style.position = 'fixed'; tempDiv.style.left = '-9999px'; tempDiv.style.top = '0';
-      tempDiv.style.width = type === 'full' ? '560px' : '450px'; tempDiv.style.padding = '12px';
+      tempDiv.style.width = type === 'full' ? '680px' : '450px'; tempDiv.style.padding = '12px';
       tempDiv.style.background = '#ffffff'; tempDiv.style.color = '#111827';
       tempDiv.style.fontFamily = 'sans-serif';
 
@@ -2755,15 +2842,18 @@
           const { jsPDF } = window.jspdf || {};
           if (!jsPDF) return showToast('jsPDF கிடைக்கவில்லை!');
           showToast('PDF தயாராகிறது...');
-          const pdf = new jsPDF('p', 'mm', 'a5');
-          const margin = 5;
-          const pw = pdf.internal.pageSize.getWidth() - (margin * 2);
-          const maxH = pdf.internal.pageSize.getHeight() - (margin * 2);
+          const margin = 6;
+          const contentW = 190;
+          let pdf = null;
           for (let i = 0; i < selectedBills.length; i++) {
             const c = await captureA5InvoiceCanvas(buildInvoiceHTML(selectedBills[i]));
-            const ph = (c.height * pw) / c.width;
-            if (i > 0) pdf.addPage('a5', 'p');
-            pdf.addImage(c.toDataURL('image/png'), 'PNG', margin, margin, pw, Math.min(ph, maxH));
+            const contentH = (c.height * contentW) / c.width;
+            const pdfW = contentW + (margin * 2);
+            const pdfH = Math.max(80, contentH + (margin * 2));
+            const orient = pdfW > pdfH ? 'l' : 'p';
+            if (!pdf) pdf = new jsPDF({ orientation: orient, unit: 'mm', format: [pdfW, pdfH] });
+            else pdf.addPage([pdfW, pdfH], orient);
+            pdf.addImage(c.toDataURL('image/png'), 'PNG', margin, margin, contentW, contentH);
           }
           const file = new File([pdf.output('blob')], `HappyEnterprise_full.pdf`, { type: 'application/pdf' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'Happy Enterprise Bills PDF' });
@@ -4137,16 +4227,6 @@
             </thead>
             <tbody>
               ${rows}
-              <tr class="bw-spacer-row">
-                <td>&nbsp;</td>
-                <td>&nbsp;</td>
-                <td>&nbsp;</td>
-                <td>&nbsp;</td>
-                <td>&nbsp;</td>
-                <td>&nbsp;</td>
-                <td>&nbsp;</td>
-                <td>&nbsp;</td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -4193,9 +4273,10 @@
       if (!b || !srcEl) return;
       const statusEl = document.getElementById('bill-img-preview-status');
       const imgEl = document.getElementById('bill-img-preview-el');
-      statusEl.textContent = 'A5 Portrait Tax Invoice image தயாராகிறது...';
+      statusEl.textContent = 'Tax Invoice image தயாராகிறது...';
       imgEl.style.display = 'none';
       previewedBillImgDataUrl = '';
+      previewedBillCanvas = null;
       previewedBillFileName = `tax-invoice-${b.billNo}`;
       previewedBillPhone = b.outletPhone || '';
       const discLine = Number(b.discountAmount || 0) > 0 ? `\nDiscount: -${fmtMoney(b.discountAmount)}` : '';
@@ -4207,10 +4288,11 @@
       }
       try {
         const canvas = await captureA5InvoiceCanvas(srcEl);
+        previewedBillCanvas = canvas;
         previewedBillImgDataUrl = canvas.toDataURL('image/png');
         imgEl.src = previewedBillImgDataUrl;
         imgEl.style.display = 'block';
-        statusEl.textContent = `A5 Portrait Tax Invoice • ${b.billNo} — Share அல்லது Download செய்யலாம்.`;
+        statusEl.textContent = `Tax Invoice • ${b.billNo} — PNG / PDF Download அல்லது Share செய்யலாம்.`;
       } catch (err) {
         statusEl.textContent = 'Image உருவாக்குவதில் பிழை ஏற்பட்டது.';
       }
@@ -4222,6 +4304,24 @@
       a.download = `${previewedBillFileName}.png`;
       a.click();
       showToast('Tax Invoice PNG டவுன்லோட் ஆனது ✅');
+    }
+    async function downloadPreviewedBillPdf() {
+      if (!window.jspdf || !window.jspdf.jsPDF) { showToast('PDF library (jsPDF) கிடைக்கவில்லை'); return; }
+      let canvas = previewedBillCanvas;
+      if (!canvas) {
+        const srcEl = document.getElementById('receipt-content');
+        if (!srcEl || typeof html2canvas === 'undefined') { showToast('முதலில் Image Preview தயாராகட்டும்'); return; }
+        showToast('PDF தயாராகிறது...');
+        try { canvas = await captureA5InvoiceCanvas(srcEl); previewedBillCanvas = canvas; } catch (e) { showToast('PDF உருவாக்கத்தில் பிழை!'); return; }
+      }
+      try {
+        const pdf = buildUnclippedInvoicePdf(canvas);
+        if (!pdf) { showToast('PDF உருவாக்கத்தில் பிழை!'); return; }
+        pdf.save(`${previewedBillFileName}.pdf`);
+        showToast('Tax Invoice PDF டவுன்லோட் ஆனது ✅');
+      } catch (e) {
+        showToast('PDF டவுன்லோட் செய்வதில் பிழை!');
+      }
     }
     async function sharePreviewedBillImage() {
       if (!previewedBillImgDataUrl) { showToast('முதலில் Image Preview தயாராகட்டும்'); return; }
@@ -5320,14 +5420,27 @@ renderBookingProducts = function() {
     }
   });
 
-  // 4. Staff Live Geo-Tracking live listener (Admin sees updates in real time)
+  // 4. Staff Live Geo-Tracking live listener (Admin sees online/offline updates in real time)
   onSnapshot(staffLocDocRef, (snap) => {
     if (snap.exists()) {
       const data = snap.data() || {};
       const cleaned = {};
       Object.keys(data).forEach(k => {
-        if (k !== 'updatedAt' && data[k] && typeof data[k] === 'object' && data[k].lat && data[k].lng) {
-          cleaned[k] = data[k];
+        const item = data[k];
+        if (k !== 'updatedAt' && item && typeof item === 'object') {
+          const hasLat = item.latitude != null || item.lat != null;
+          const hasLng = item.longitude != null || item.lng != null;
+          if (hasLat && hasLng) {
+            cleaned[k] = Object.assign({}, item, {
+              latitude: item.latitude != null ? item.latitude : item.lat,
+              longitude: item.longitude != null ? item.longitude : item.lng,
+              lat: item.lat != null ? item.lat : item.latitude,
+              lng: item.lng != null ? item.lng : item.longitude,
+              status: item.status || 'online'
+            });
+          } else if (item.status === 'offline') {
+            cleaned[k] = item;
+          }
         }
       });
       liveStaffLocations = cleaned;

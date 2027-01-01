@@ -5450,43 +5450,41 @@ renderBookingProducts = function() {
       }
     }
   });
-  // ஆப் ஓபன் செய்ததும் லொகேஷன் அனுமதி கேட்டு Live Tracking தொடங்கும் பகுதி
-function startLiveLocationTracking() {
-  if ("geolocation" in navigator) {
-    navigator.geolocation.watchPosition(
-      (position) => {
-        const lat = position.coords.latitude;
-        const lng = position.coords.longitude;
-        const staffName = localStorage.getItem("staffName") || "Staff_1";
-        
-        // Firebase-ல் உங்கள் staffLocDocRef டாக்குமெண்டில் அப்டேட் செய்கிறது
-        if (typeof setDoc === "function" && typeof staffLocDocRef !== "undefined") {
-          setDoc(staffLocDocRef, {
-            [staffName]: {
-              latitude: lat,
-              longitude: lng,
+    // ஆப் ஓபன் செய்ததும் லொகேஷன் அனுமதி & லைவ் டிராக்கிங்
+  function startLiveLocationTracking() {
+    if ("geolocation" in navigator) {
+      navigator.geolocation.watchPosition(
+        (position) => {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          const staffName = localStorage.getItem('staffName') || 'Staff';
+
+          if (typeof setDoc === "function" && typeof staffLocDocRef !== "undefined") {
+            setDoc(staffLocDocRef, {
+              name: staffName,
               lat: lat,
               lng: lng,
-              status: "online",
+              status: 'online',
               updatedAt: new Date().toISOString()
-            }
-          }, { merge: true });
-        }
-        console.log("Live Location updated:", lat, lng);
-      },
-      (error) => {
-        console.error("Location error:", error);
-        alert("தயவுசெய்து மொபைல் Settings-ல் Location (GPS) ஆன் செய்யவும்!");
-      },
-      { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
-    );
+            }, { merge: true }).catch(err => console.log('Location sync error:', err));
+          }
+        },
+        (error) => {
+          console.log('Location error:', error);
+        },
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 5000 }
+      );
+    }
   }
-}
 
-// ஆப் லோட் ஆனவுடன் தானாகவே அனுமதி கேட்கும்
-window.addEventListener("load", () => {
-  startLiveLocationTracking();
-});
+  // ஆஃப்லைன் மோடுக்கான Service Worker பதிவு
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then((reg) => console.log('Offline mode ready!', reg))
+        .catch((err) => console.log('SW failed', err));
+    });
+  }
 
 </script>
 

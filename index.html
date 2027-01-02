@@ -463,120 +463,189 @@
     }
     .paper-btn:active { background: var(--primary-light); border-color: var(--primary); }
 
-    /* Pure Black & White Uniform Responsive TAX INVOICE (Short & Long Bills, All Paper Sizes) */
+    /* Pure Black & White Fixed A5 Portrait TAX INVOICE (Uniform Fixed Height, Flex Column, Multi-Page) */
     #receipt-content {
       width: 100%; overflow-x: auto; overflow-y: visible; -webkit-overflow-scrolling: touch;
+      background: #e2e8f0; padding: 8px 4px; border-radius: 10px;
     }
+    .invoice-page,
     .bw-invoice {
-      display: block;
-      width: 100%; max-width: 680px; height: auto; min-height: auto; box-sizing: border-box;
-      border: 2px solid #000 !important; padding: 0; background: #fff; color: #000;
+      display: flex;
+      flex-direction: column;
+      width: 138mm;
+      height: 198mm;
+      min-height: 198mm;
+      max-height: 198mm;
+      box-sizing: border-box;
+      border: 2px solid #000 !important;
+      padding: 0;
+      background: #fff;
+      color: #000;
       font-family: Arial, Helvetica, sans-serif;
-      font-size: 11px; line-height: 1.3; overflow: visible !important; margin: 0 auto 10px;
-      -webkit-box-decoration-break: clone; box-decoration-break: clone;
+      font-size: 10.5px;
+      line-height: 1.25;
+      overflow: hidden;
+      margin: 0 auto 12px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      page-break-after: always;
+      break-after: page;
+    }
+    .invoice-page:last-child,
+    .bw-invoice:last-child {
+      margin-bottom: 0;
+      page-break-after: auto;
+      break-after: auto;
     }
     .bw-top-strip {
-      text-align: center; font-weight: 900; font-size: 14px; letter-spacing: 1.2px;
-      border-bottom: 1.5px solid #000; padding: 6px 8px; margin: 0; text-transform: uppercase;
+      position: relative;
+      flex: 0 0 auto;
+      text-align: center; font-weight: 900; font-size: 13.5px; letter-spacing: 1.2px;
+      border-bottom: 1.5px solid #000; padding: 5px 8px; margin: 0; text-transform: uppercase;
       background: #fff; color: #000;
       page-break-inside: avoid; break-inside: avoid;
-      page-break-after: avoid; break-after: avoid;
+    }
+    .bw-page-badge {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      font-size: 8.5px; font-weight: 700; letter-spacing: 0.2px; text-transform: none;
     }
     .bw-header-grid {
+      flex: 0 0 auto;
       display: grid; grid-template-columns: 1fr 1fr; gap: 0;
       border-bottom: 1.5px solid #000; padding: 0; margin: 0;
       page-break-inside: avoid; break-inside: avoid;
-      page-break-after: avoid; break-after: avoid;
     }
     .bw-left {
-      border-right: 1.5px solid #000; padding: 6px 8px; font-size: 10.5px; line-height: 1.3;
+      border-right: 1.5px solid #000; padding: 5px 7px; font-size: 9.8px; line-height: 1.28;
       word-break: break-word; overflow-wrap: anywhere; box-sizing: border-box;
     }
     .bw-right {
-      text-align: left; padding: 6px 8px; font-size: 10.5px; line-height: 1.3;
+      text-align: left; padding: 5px 7px; font-size: 9.8px; line-height: 1.28;
       word-break: break-word; overflow-wrap: anywhere; box-sizing: border-box;
     }
-    .bw-company-name { font-size: 13px; font-weight: 900; text-transform: uppercase; line-height: 1.25; margin-bottom: 2px; }
-    .bw-billto-label { font-size: 9.5px; font-weight: 800; text-decoration: underline; margin-bottom: 2px; }
-    .bw-shop-name { font-weight: 900; font-size: 11.5px; line-height: 1.25; }
-    .bw-bill-meta { margin-top: 3px; font-size: 9.5px; border-top: 1px dashed #000; padding-top: 3px; }
+    .bw-company-name { font-size: 12.5px; font-weight: 900; text-transform: uppercase; line-height: 1.22; margin-bottom: 2px; }
+    .bw-billto-label { font-size: 9px; font-weight: 800; text-decoration: underline; margin-bottom: 1.5px; }
+    .bw-shop-name { font-weight: 900; font-size: 11px; line-height: 1.22; }
+    .bw-bill-meta { margin-top: 3px; font-size: 9px; border-top: 1px dashed #000; padding-top: 2.5px; }
     .bw-table-area {
-      display: block; width: 100%; overflow: visible; box-sizing: border-box;
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      overflow: hidden;
+      box-sizing: border-box;
+      border-bottom: 1.5px solid #000;
+      background: #fff;
+    }
+    /* Continuous vertical column divider lines aligned strictly with colgroup widths */
+    .bw-vline {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      border-left: 1px solid #000;
+      pointer-events: none;
+      z-index: 2;
     }
     .bw-inv-table {
-      width: 100%; height: auto; box-sizing: border-box;
-      border-collapse: collapse; table-layout: fixed;
-      margin: 0; font-size: 10px; line-height: 1.3;
-      border-bottom: 1.5px solid #000;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin: 0;
+      font-size: 9.5px;
+      line-height: 1.22;
+      border-bottom: none;
     }
     .bw-inv-table thead { display: table-header-group; }
     .bw-inv-table tbody { display: table-row-group; }
     .bw-inv-table tr { page-break-inside: avoid; break-inside: avoid; }
     .bw-inv-table th {
-      border-left: 1px solid #000;
-      border-right: 1px solid #000;
+      border-left: none;
+      border-right: none;
       border-bottom: 1.5px solid #000;
       border-top: none;
-      padding: 4px 4px; line-height: 1.25; height: auto; color: #000;
-      background: #fff; font-weight: 800; text-align: center; font-size: 10px;
+      padding: 4px 3px; line-height: 1.2; height: auto; color: #000;
+      background: #fff; font-weight: 800; text-align: center; font-size: 9.2px;
       word-break: break-word; overflow-wrap: anywhere; box-sizing: border-box;
     }
     .bw-inv-table td {
-      border-left: 1px solid #000;
-      border-right: 1px solid #000;
+      border-left: none;
+      border-right: none;
       border-top: none;
-      border-bottom: 1px solid #cbd5e1;
+      border-bottom: 1px solid #e2e8f0;
       height: auto;
-      padding: 4px 4px; line-height: 1.25; color: #000; font-size: 10px;
+      padding: 3.5px 4px; line-height: 1.22; color: #000; font-size: 9.3px;
       word-break: break-word; overflow-wrap: anywhere;
       vertical-align: top; box-sizing: border-box;
     }
-    .bw-inv-table tbody tr:last-child td { border-bottom: none; }
-    .bw-inv-table tr th:first-child, .bw-inv-table tr td:first-child { border-left: none; }
-    .bw-inv-table tr th:last-child, .bw-inv-table tr td:last-child { border-right: none; }
-    .bw-inv-table tr.bw-spacer-row { display: none; }
+    .bw-inv-table tr.bw-spacer-row {
+      display: table-row;
+      height: 100%;
+    }
+    .bw-inv-table tr.bw-spacer-row td {
+      padding: 0 !important;
+      border-bottom: none !important;
+      border-top: none !important;
+      height: 100%;
+    }
+    .bw-cont-footer {
+      flex: 0 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 5px 8px;
+      font-size: 9.5px; font-weight: 800;
+      background: #fff; color: #000;
+      border-top: none;
+    }
     .bw-bottom-block {
+      flex: 0 0 auto;
       display: block; width: 100%; overflow: visible; box-sizing: border-box;
+      margin-top: auto;
       page-break-inside: avoid !important; break-inside: avoid !important;
     }
     .bw-total-qty-row {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 5px 8px; border-bottom: 1.5px solid #000;
-      font-size: 10px; font-weight: 800; background: #fff; color: #000;
+      padding: 4px 8px; border-bottom: 1.5px solid #000;
+      font-size: 9.8px; font-weight: 800; background: #fff; color: #000;
       page-break-inside: avoid; break-inside: avoid;
     }
     .bw-qty-sub { font-weight: 600; font-size: 9px; }
     .bw-summary-lines {
       border-bottom: 1.5px solid #000; background: #fff; color: #000;
-      padding: 4px 8px; page-break-inside: avoid; break-inside: avoid;
+      padding: 3.5px 8px; page-break-inside: avoid; break-inside: avoid;
     }
     .bw-sum-line {
       display: flex; justify-content: flex-end; align-items: center; gap: 14px;
-      padding: 2px 0; font-size: 10px; font-weight: 700; color: #000;
+      padding: 1.5px 0; font-size: 9.6px; font-weight: 700; color: #000;
     }
-    .bw-sum-line .bw-sum-lbl { min-width: 96px; text-align: right; }
-    .bw-sum-line .bw-sum-val { min-width: 82px; text-align: right; }
+    .bw-sum-line .bw-sum-lbl { min-width: 92px; text-align: right; }
+    .bw-sum-line .bw-sum-val { min-width: 78px; text-align: right; }
     .bw-sum-line.net-line {
-      border-top: 1px solid #000; margin-top: 2px; padding-top: 3px;
-      font-size: 12px; font-weight: 900;
+      border-top: 1px solid #000; margin-top: 2px; padding-top: 2.5px;
+      font-size: 11.5px; font-weight: 900;
     }
     .bw-gst-box {
       border-bottom: 1.5px solid #000; padding: 0; margin: 0;
       overflow: visible; page-break-inside: avoid !important; break-inside: avoid !important;
     }
     .bw-gst-title {
-      font-size: 9px; font-weight: 800; text-transform: uppercase;
-      padding: 3px 6px; border-bottom: 1px solid #000; background: #fff; color: #000;
+      font-size: 8.6px; font-weight: 800; text-transform: uppercase;
+      padding: 2.5px 6px; border-bottom: 1px solid #000; background: #fff; color: #000;
       letter-spacing: 0.4px;
     }
     .bw-gst-table {
       width: 100%; border-collapse: collapse; table-layout: fixed;
-      margin: 0; font-size: 9px; color: #000; box-sizing: border-box;
+      margin: 0; font-size: 8.8px; color: #000; box-sizing: border-box;
     }
     .bw-gst-table tr { page-break-inside: avoid; break-inside: avoid; }
     .bw-gst-table th, .bw-gst-table td {
       border-left: 1px solid #000; border-right: 1px solid #000;
-      border-bottom: 1px solid #000; padding: 3px 4px; color: #000;
+      border-bottom: 1px solid #000; padding: 2.5px 4px; color: #000;
       text-align: center; box-sizing: border-box;
     }
     .bw-gst-table th { font-weight: 800; background: #fff; }
@@ -586,10 +655,10 @@
     .bw-gst-table tfoot tr td { border-top: 1px solid #000; border-bottom: none; font-weight: 800; }
     .bw-signs {
       display: grid; grid-template-columns: 1fr 1fr; margin: 0;
-      font-size: 10px; font-weight: 800; color: #000;
+      font-size: 9.5px; font-weight: 800; color: #000;
       page-break-inside: avoid !important; break-inside: avoid !important;
     }
-    .bw-sign-cell { padding: 24px 8px 7px; text-align: center; }
+    .bw-sign-cell { padding: 19px 8px 6px; text-align: center; }
     .bw-sign-cell:first-child { border-right: 1.5px solid #000; }
 
     /* Unit Discount Control above Box */
@@ -867,15 +936,47 @@
       body.print-bill-a5 #receipt-content {
         width: 100% !important; height: auto !important;
         margin: 0 !important; padding: 0 !important; overflow: visible !important;
+        background: #fff !important; border-radius: 0 !important;
       }
+      body.print-bill-a5 .invoice-page,
       body.print-bill-a5 .bw-invoice,
+      body.print-batch-a5 .batch-page .invoice-page,
       body.print-batch-a5 .batch-page .bw-invoice {
-        display: block !important;
-        width: 100% !important; max-width: 100% !important;
-        height: auto !important; min-height: 0 !important; max-height: none !important;
-        margin: 0 !important; padding: 0 !important; box-sizing: border-box !important;
-        border: 2px solid #000 !important; overflow: visible !important;
-        -webkit-box-decoration-break: clone; box-decoration-break: clone;
+        display: flex !important;
+        flex-direction: column !important;
+        width: 138mm !important;
+        max-width: 138mm !important;
+        height: 198mm !important;
+        min-height: 198mm !important;
+        max-height: 198mm !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+        border: 2px solid #000 !important;
+        overflow: hidden !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+      body.print-bill-a5 .invoice-page:last-child,
+      body.print-bill-a5 .bw-invoice:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      body.print-bill-a5 .bw-table-area,
+      body.print-batch-a5 .bw-table-area {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+      }
+      body.print-bill-a5 .bw-inv-table,
+      body.print-batch-a5 .bw-inv-table {
+        height: 100% !important;
+      }
+      body.print-bill-a5 .bw-inv-table tr.bw-spacer-row,
+      body.print-batch-a5 .bw-inv-table tr.bw-spacer-row {
+        display: table-row !important;
+        height: 100% !important;
       }
       body.print-bill-a5 .bw-inv-table thead,
       body.print-batch-a5 .bw-inv-table thead { display: table-header-group !important; }
@@ -901,8 +1002,9 @@
       body.print-batch-a5 .main-view,
       body.print-batch-a5 .modal-overlay { display: none !important; }
       body.print-batch-a5 #batch-print-area { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
-      body.print-batch-a5 .batch-page { page-break-after: always; break-after: page; width: 100% !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
-      body.print-batch-a5 .batch-page:last-child { page-break-after: auto; break-after: auto; }
+      body.print-batch-a5 .batch-page { width: 100% !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; page-break-after: auto; break-after: auto; }
+      body.print-batch-a5 .batch-page:last-child .invoice-page:last-child,
+      body.print-batch-a5 .batch-page:last-child .bw-invoice:last-child { page-break-after: auto !important; break-after: auto !important; }
 
       body.print-report-a4 .modal-overlay,
       body.print-report-a4 #batch-print-area { display: none !important; }
@@ -3854,9 +3956,12 @@
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     document.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', () => closeModal(el.dataset.close)));
 
-    /* ---------------- DIRECT BILL PRINT (NO FIXED PAPER SIZE) ---------------- */
+    /* ---------------- DIRECT BILL PRINT (FIXED A5 PORTRAIT FOR INVOICES) ---------------- */
     function executeDirectPrint(mode) {
-      document.getElementById('dynamic-print-page').textContent = `@page { margin: 8mm; }`;
+      const isA5 = (mode === 'print-bill-a5' || mode === 'print-batch-a5');
+      document.getElementById('dynamic-print-page').textContent = isA5
+        ? `@page { size: A5 portrait; margin: 5mm; }`
+        : `@page { margin: 8mm; }`;
       document.body.classList.remove('print-bill-a5', 'print-report-a4', 'print-ledger-a4', 'print-batch-a5');
       document.body.classList.add(mode);
       setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove(mode), 600); }, 120);
@@ -3869,36 +3974,37 @@
     /* ---------------- UNIVERSAL WHATSAPP DUAL SHARE ---------------- */
     let pendingWaShare = { elementId: '', fileName: 'happy-enterprise', phone: '', text: '', isA5Invoice: false };
     function openWaShareModal(opts) { pendingWaShare = opts; openModal('modal-wa-share'); }
-    /* ---------------- FULL-HEIGHT UNCLIPPED INVOICE PNG/PDF CAPTURE ---------------- */
-    async function captureA5InvoiceCanvas(sourceEl) {
+    /* ---------------- FIXED A5 PORTRAIT INVOICE PNG/PDF CAPTURE (MULTI-PAGE SAFE) ---------------- */
+    async function captureSingleInvoicePageCanvas(pageHtml) {
       const cloneWrap = document.createElement('div');
       cloneWrap.style.position = 'fixed';
       cloneWrap.style.left = '-9999px';
       cloneWrap.style.top = '0';
-      cloneWrap.style.width = '680px';
-      cloneWrap.style.padding = '12px';
+      cloneWrap.style.width = '138mm';
+      cloneWrap.style.height = '198mm';
+      cloneWrap.style.padding = '0';
+      cloneWrap.style.margin = '0';
       cloneWrap.style.boxSizing = 'border-box';
       cloneWrap.style.background = '#ffffff';
       cloneWrap.style.color = '#000000';
-      cloneWrap.style.height = 'auto';
-      cloneWrap.style.overflow = 'visible';
-      cloneWrap.innerHTML = typeof sourceEl === 'string' ? sourceEl : sourceEl.innerHTML;
-      const invoices = cloneWrap.querySelectorAll('.bw-invoice');
-      invoices.forEach(inv => {
-        inv.style.display = 'block';
-        inv.style.width = '100%';
-        inv.style.maxWidth = '100%';
-        inv.style.height = 'auto';
-        inv.style.minHeight = '0';
-        inv.style.maxHeight = 'none';
-        inv.style.overflow = 'visible';
-        inv.style.margin = '0 auto';
-      });
+      cloneWrap.style.overflow = 'hidden';
+      cloneWrap.innerHTML = pageHtml;
+      const inv = cloneWrap.querySelector('.invoice-page, .bw-invoice');
+      if (inv) {
+        inv.style.display = 'flex';
+        inv.style.flexDirection = 'column';
+        inv.style.width = '138mm';
+        inv.style.height = '198mm';
+        inv.style.minHeight = '198mm';
+        inv.style.maxHeight = '198mm';
+        inv.style.margin = '0';
+        inv.style.overflow = 'hidden';
+      }
       document.body.appendChild(cloneWrap);
       try {
         await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
-        const fullW = Math.max(cloneWrap.scrollWidth, cloneWrap.offsetWidth, 680);
-        const fullH = Math.max(cloneWrap.scrollHeight, cloneWrap.offsetHeight);
+        const fullW = Math.round(cloneWrap.offsetWidth);
+        const fullH = Math.round(cloneWrap.offsetHeight);
         return await html2canvas(cloneWrap, {
           scale: 2,
           useCORS: true,
@@ -3914,18 +4020,55 @@
         if (cloneWrap.parentNode) document.body.removeChild(cloneWrap);
       }
     }
-    function buildUnclippedInvoicePdf(canvas) {
+    async function captureInvoicePagesCanvases(sourceEl) {
+      const temp = document.createElement('div');
+      temp.innerHTML = typeof sourceEl === 'string' ? sourceEl : sourceEl.innerHTML;
+      const pageNodes = Array.from(temp.querySelectorAll('.invoice-page, .bw-invoice'));
+      if (!pageNodes.length) {
+        const c = await captureSingleInvoicePageCanvas(temp.innerHTML);
+        return [c];
+      }
+      const canvases = [];
+      for (let i = 0; i < pageNodes.length; i++) {
+        canvases.push(await captureSingleInvoicePageCanvas(pageNodes[i].outerHTML));
+      }
+      return canvases;
+    }
+    async function captureA5InvoiceCanvas(sourceEl) {
+      const canvases = await captureInvoicePagesCanvases(sourceEl);
+      if (canvases.length === 1) return canvases[0];
+      const gap = 24;
+      const maxW = Math.max(...canvases.map(c => c.width));
+      const totalH = canvases.reduce((s, c) => s + c.height, 0) + gap * (canvases.length - 1);
+      const merged = document.createElement('canvas');
+      merged.width = maxW;
+      merged.height = totalH;
+      const ctx = merged.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, maxW, totalH);
+      let y = 0;
+      canvases.forEach(c => {
+        ctx.drawImage(c, 0, y);
+        y += c.height + gap;
+      });
+      return merged;
+    }
+    function buildA5MultiPagePdfFromCanvases(canvases) {
       const { jsPDF } = window.jspdf || {};
-      if (!jsPDF) return null;
-      const margin = 6;
-      const contentW = 190;
-      const contentH = (canvas.height * contentW) / canvas.width;
-      const pdfW = contentW + (margin * 2);
-      const pdfH = Math.max(80, contentH + (margin * 2));
-      const orientation = pdfW > pdfH ? 'l' : 'p';
-      const pdf = new jsPDF({ orientation, unit: 'mm', format: [pdfW, pdfH] });
-      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', margin, margin, contentW, contentH);
+      if (!jsPDF || !canvases || !canvases.length) return null;
+      const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a5' });
+      const margin = 5;
+      const pageW = pdf.internal.pageSize.getWidth() - margin * 2; // 138mm
+      const pageH = pdf.internal.pageSize.getHeight() - margin * 2; // 200mm
+      canvases.forEach((c, idx) => {
+        if (idx > 0) pdf.addPage('a5', 'p');
+        const fitH = Math.min(pageH, (c.height * pageW) / c.width);
+        pdf.addImage(c.toDataURL('image/png'), 'PNG', margin, margin, pageW, fitH);
+      });
       return pdf;
+    }
+    function buildUnclippedInvoicePdf(canvas) {
+      return buildA5MultiPagePdfFromCanvases([canvas]);
     }
     async function shareCanvasAs(format) {
       closeModal('modal-wa-share');
@@ -3949,7 +4092,8 @@
         } else {
           let pdf;
           if (pendingWaShare.isA5Invoice) {
-            pdf = buildUnclippedInvoicePdf(canvas);
+            const pageCanvases = await captureInvoicePagesCanvases(el);
+            pdf = buildA5MultiPagePdfFromCanvases(pageCanvases);
           } else {
             const imgData = canvas.toDataURL('image/png');
             const { jsPDF } = window.jspdf;
@@ -3997,19 +4141,13 @@
           const { jsPDF } = window.jspdf || {};
           if (!jsPDF) return showToast('jsPDF கிடைக்கவில்லை!');
           showToast('PDF தயாராகிறது...');
-          const margin = 6;
-          const contentW = 190;
-          let pdf = null;
+          const allPageCanvases = [];
           for (let i = 0; i < selectedBills.length; i++) {
-            const c = await captureA5InvoiceCanvas(buildInvoiceHTML(selectedBills[i]));
-            const contentH = (c.height * contentW) / c.width;
-            const pdfW = contentW + (margin * 2);
-            const pdfH = Math.max(80, contentH + (margin * 2));
-            const orient = pdfW > pdfH ? 'l' : 'p';
-            if (!pdf) pdf = new jsPDF({ orientation: orient, unit: 'mm', format: [pdfW, pdfH] });
-            else pdf.addPage([pdfW, pdfH], orient);
-            pdf.addImage(c.toDataURL('image/png'), 'PNG', margin, margin, contentW, contentH);
+            const billCanvases = await captureInvoicePagesCanvases(buildInvoiceHTML(selectedBills[i]));
+            billCanvases.forEach(c => allPageCanvases.push(c));
           }
+          const pdf = buildA5MultiPagePdfFromCanvases(allPageCanvases);
+          if (!pdf) return showToast('PDF உருவாக்கத்தில் பிழை!');
           const file = new File([pdf.output('blob')], `HappyEnterprise_full.pdf`, { type: 'application/pdf' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'Happy Enterprise Bills PDF' });
           else { pdf.save(file.name); showToast('PDF டவுன்லோட் ஆனது!'); }
@@ -5629,6 +5767,7 @@
       const areaOrAddr = b.outletAddr || (o && (o.address || o.beat)) || '';
       const items = Array.isArray(b.items) ? b.items : [];
       const billLevelDisc = Number(b.discountAmount || 0);
+      const INVOICE_ROWS_PER_PAGE = 12;
 
       // Compute raw tax-exclusive line totals first
       const computed = items.map(it => {
@@ -5644,7 +5783,6 @@
         return { it, gstRate, qty, unitLabel, basicRate, rowDiscTotal, lineBasicTotal };
       });
 
-      const rawBasicSum = computed.reduce((s, r) => s + r.lineBasicTotal, 0);
       const rawGrossSum = computed.reduce((s, r) => s + (r.lineBasicTotal * (1 + r.gstRate / 100)), 0);
       // If a legacy bill-level discount exists, prorate it cleanly across taxable amounts
       const discScale = (billLevelDisc > 0 && rawGrossSum > 0) ? Math.max(0, rawGrossSum - billLevelDisc) / rawGrossSum : 1;
@@ -5654,7 +5792,7 @@
       let totalBasicSum = 0;
       let totalGstSum = 0;
 
-      const rows = computed.map((r, idx) => {
+      const rowHtmlList = computed.map((r, idx) => {
         const effBasic = r.lineBasicTotal * discScale;
         const effGst = effBasic * (r.gstRate / 100);
         totalBasicSum += effBasic;
@@ -5674,7 +5812,7 @@
           <td class="text-center">${r.gstRate}%</td>
           <td class="text-right"><strong>${r.lineBasicTotal.toFixed(2)}</strong></td>
         </tr>`;
-      }).join('');
+      });
 
       const netAmount = Math.round(totalBasicSum + totalGstSum);
       const unitQtyStr = ['Pcs', 'Jar', 'Stp', 'Box']
@@ -5707,54 +5845,28 @@
 
       const dispCompany = (!c.name || /^happy\s+enterprise$/i.test(c.name.trim())) ? 'HAPPY ENTERPRISES' : c.name.toUpperCase();
 
-      return `<div class="bw-invoice">
-        <div class="bw-top-strip">TAX INVOICE</div>
-        <div class="bw-header-grid">
-          <div class="bw-left">
-            <div class="bw-company-name">${dispCompany}</div>
-            <div>Prop: ${c.proprietor || 'Abuthahir'}</div>
-            <div>${c.address || 'Main Road, Sirkazhi, Tamil Nadu'}</div>
-            <div>Phone: ${c.phone || ''}</div>
-            ${c.gst ? `<div>GST: ${c.gst}</div>` : ''}
-          </div>
-          <div class="bw-right">
-            <div class="bw-billto-label">கடை விவரம் (BILL TO)</div>
-            <div class="bw-shop-name">${b.outletName || ''}</div>
-            ${areaOrAddr ? `<div>${areaOrAddr}</div>` : ''}
-            ${b.outletPhone ? `<div>Phone: ${b.outletPhone}</div>` : ''}
-            ${outletGst ? `<div>GST: ${outletGst}</div>` : ''}
-            <div class="bw-bill-meta"><strong>Bill No:</strong> ${b.billNo || ''} &nbsp;|&nbsp; <strong>Date:</strong> ${formatDateDMY(b.date)}</div>
-          </div>
-        </div>
-        <div class="bw-table-area">
-          <table class="bw-inv-table">
-            <colgroup>
-              <col style="width:6%;">
-              <col style="width:28%;">
-              <col style="width:7%;">
-              <col style="width:8%;">
-              <col style="width:13%;">
-              <col style="width:12%;">
-              <col style="width:8%;">
-              <col style="width:18%;">
-            </colgroup>
-            <thead>
-              <tr>
-                <th>S.No</th>
-                <th class="text-left" style="padding-left:5px;">Item</th>
-                <th>Qty</th>
-                <th>Unit</th>
-                <th>Rate</th>
-                <th>Discount</th>
-                <th>GST</th>
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rows}
-            </tbody>
-          </table>
-        </div>
+      // Split item rows into fixed A5 Portrait pages (max 12 items per page)
+      const rowChunks = [];
+      if (rowHtmlList.length === 0) {
+        rowChunks.push([]);
+      } else {
+        for (let i = 0; i < rowHtmlList.length; i += INVOICE_ROWS_PER_PAGE) {
+          rowChunks.push(rowHtmlList.slice(i, i + INVOICE_ROWS_PER_PAGE));
+        }
+      }
+      const totalPages = rowChunks.length;
+
+      const vlinesHtml = `
+        <div class="bw-vline" style="left:6%;"></div>
+        <div class="bw-vline" style="left:34%;"></div>
+        <div class="bw-vline" style="left:41%;"></div>
+        <div class="bw-vline" style="left:49%;"></div>
+        <div class="bw-vline" style="left:62%;"></div>
+        <div class="bw-vline" style="left:74%;"></div>
+        <div class="bw-vline" style="left:82%;"></div>
+      `;
+
+      const bottomSummaryHtml = `
         <div class="bw-bottom-block">
           <div class="bw-total-qty-row">
             <span>Total Qty:</span>
@@ -5789,7 +5901,68 @@
             <div class="bw-sign-cell">For Happy Enterprises</div>
           </div>
         </div>
-      </div>`;
+      `;
+
+      return rowChunks.map((chunk, pIdx) => {
+        const isLastPage = (pIdx === totalPages - 1);
+        const pageBadge = totalPages > 1 ? `<span class="bw-page-badge">Page ${pIdx + 1} of ${totalPages}</span>` : '';
+        const footerHtml = isLastPage
+          ? bottomSummaryHtml
+          : `<div class="bw-cont-footer"><span>Items shown: ${pIdx * INVOICE_ROWS_PER_PAGE + 1}–${pIdx * INVOICE_ROWS_PER_PAGE + chunk.length} of ${rowHtmlList.length}</span><span>Continued on Page ${pIdx + 2} →</span></div>`;
+
+        return `<div class="invoice-page bw-invoice">
+          <div class="bw-top-strip">TAX INVOICE${pageBadge}</div>
+          <div class="bw-header-grid">
+            <div class="bw-left">
+              <div class="bw-company-name">${dispCompany}</div>
+              <div>Prop: ${c.proprietor || 'Abuthahir'}</div>
+              <div>${c.address || 'Main Road, Sirkazhi, Tamil Nadu'}</div>
+              <div>Phone: ${c.phone || ''}</div>
+              ${c.gst ? `<div>GST: ${c.gst}</div>` : ''}
+            </div>
+            <div class="bw-right">
+              <div class="bw-billto-label">கடை விவரம் (BILL TO)</div>
+              <div class="bw-shop-name">${b.outletName || ''}</div>
+              ${areaOrAddr ? `<div>${areaOrAddr}</div>` : ''}
+              ${b.outletPhone ? `<div>Phone: ${b.outletPhone}</div>` : ''}
+              ${outletGst ? `<div>GST: ${outletGst}</div>` : ''}
+              <div class="bw-bill-meta"><strong>Bill No:</strong> ${b.billNo || ''} &nbsp;|&nbsp; <strong>Date:</strong> ${formatDateDMY(b.date)}</div>
+            </div>
+          </div>
+          <div class="bw-table-area">
+            ${vlinesHtml}
+            <table class="bw-inv-table">
+              <colgroup>
+                <col style="width:6%;">
+                <col style="width:28%;">
+                <col style="width:7%;">
+                <col style="width:8%;">
+                <col style="width:13%;">
+                <col style="width:12%;">
+                <col style="width:8%;">
+                <col style="width:18%;">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>S.No</th>
+                  <th class="text-left" style="padding-left:5px;">Item</th>
+                  <th>Qty</th>
+                  <th>Unit</th>
+                  <th>Rate</th>
+                  <th>Discount</th>
+                  <th>GST</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${chunk.join('')}
+                <tr class="bw-spacer-row"><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+              </tbody>
+            </table>
+          </div>
+          ${footerHtml}
+        </div>`;
+      }).join('');
     }
     function openReceiptModal(id) { activeReceiptBillId = id; const b = db.bills.find(x => x.id === id); if (!b) return; document.getElementById('receipt-content').innerHTML = buildInvoiceHTML(b); openModal('modal-receipt'); }
     async function openBillImagePreview() {
@@ -5840,7 +6013,14 @@
         try { canvas = await captureA5InvoiceCanvas(srcEl); previewedBillCanvas = canvas; } catch (e) { showToast('PDF உருவாக்கத்தில் பிழை!'); return; }
       }
       try {
-        const pdf = buildUnclippedInvoicePdf(canvas);
+        const srcEl = document.getElementById('receipt-content');
+        let pdf = null;
+        if (srcEl && typeof html2canvas !== 'undefined') {
+          const pageCanvases = await captureInvoicePagesCanvases(srcEl);
+          pdf = buildA5MultiPagePdfFromCanvases(pageCanvases);
+        } else if (previewedBillCanvas) {
+          pdf = buildUnclippedInvoicePdf(previewedBillCanvas);
+        }
         if (!pdf) { showToast('PDF உருவாக்கத்தில் பிழை!'); return; }
         pdf.save(`${previewedBillFileName}.pdf`);
         showToast('Tax Invoice PDF டவுன்லோட் ஆனது ✅');

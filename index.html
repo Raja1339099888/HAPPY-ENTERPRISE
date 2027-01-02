@@ -7,6 +7,28 @@
   <title>Happy Enterprise — Billing, Collection & Reports</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    // Injected at build/dev time by Vite from Applet Secret VITE_GOOGLE_MAPS_API_KEY
+    window.__GMP_API_KEY__ = "%VITE_GOOGLE_MAPS_API_KEY%";
+    // Early global quota & auth failure defense (Case A demo key protection)
+    window.gm_authFailure = function() {
+      window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+    };
+    (function() {
+      var origErr = console.error;
+      console.error = function() {
+        origErr.apply(console, arguments);
+        try {
+          var msg = Array.prototype.map.call(arguments, function(a) { return String(a); }).join(' ');
+          if (msg.indexOf('OverQuotaMapError') !== -1 || msg.indexOf('QuotaExceededError') !== -1) {
+            window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+          }
+        } catch (e) {}
+      };
+    })();
+  </script>
   <style>
     :root {
       --primary: #1e3a8a;
@@ -622,6 +644,16 @@
       padding: 7px; background: #f8fafc; border: 1px solid var(--border); border-radius: 9px;
     }
 
+    /* Google Maps Platform Quota Warning Banner (non-blocking top bar) */
+    #gmp-quota-banner {
+      display: none;
+      position: sticky; top: 0; z-index: 99999;
+      background: #fffbeb; border-bottom: 1px solid #fcd34d;
+      color: #78350f; padding: 8px 14px; font-size: 12px; font-weight: 600;
+      text-align: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    #gmp-quota-banner a { color: #451a03; font-weight: 800; text-decoration: underline; }
+
     /* Admin Staff Tracking Card */
     .track-card {
       background: #fff; border: 1.5px solid #bfdbfe; border-left: 4px solid #1e3a8a;
@@ -629,16 +661,160 @@
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
     }
     .staff-loc-item {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
-      padding: 9px 10px; margin-bottom: 8px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 11px; margin-bottom: 8px;
+      display: flex; flex-direction: column; gap: 7px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.2s, background 0.2s;
     }
+    .staff-loc-item.selected { border-color: #16a34a; background: #f0fdf4; }
+    .staff-loc-item.offline { background: #f1f5f9; border-color: #cbd5e1; opacity: 0.92; }
+    .staff-loc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .staff-loc-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .staff-loc-actions .btn { flex: 1; min-width: 78px; justify-content: center; }
+    .staff-loc-actions .btn-del-staff { flex: 0 0 auto; min-width: 38px; padding: 6px 9px; }
     .live-dot {
       display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-      background: #16a34a; margin-right: 4px; vertical-align: middle;
+      background: #16a34a; margin-right: 5px; vertical-align: middle;
     }
+    .live-dot.pulse { animation: heLiveDotPulse 1.5s infinite; }
     .live-dot.stale { background: #f59e0b; }
     .live-dot.off { background: #94a3b8; }
+    @keyframes heLiveDotPulse {
+      0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.65); }
+      70% { box-shadow: 0 0 0 7px rgba(22, 163, 74, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+    }
+
+    /* Fullscreen Live Tracking Map + Bottom Sheet Modal */
+    #modal-staff-tracking { padding: 0; align-items: stretch; }
+    #modal-staff-tracking .he-track-shell {
+      width: 100%; max-width: 680px; margin: 0 auto; height: 100dvh; max-height: 100vh;
+      background: #0f172a; display: flex; flex-direction: column; overflow: hidden;
+      border-radius: 0; padding: 0; position: relative;
+    }
+    .he-map-stage {
+      position: relative; width: 100%; height: 50vh; min-height: 300px; flex-shrink: 0;
+      background: #1e293b; overflow: hidden;
+    }
+    #staff-google-map { width: 100%; height: 100%; min-height: 300px; }
+    .he-map-dark .gm-style > div:first-child > div:first-child {
+      filter: invert(90%) hue-rotate(180deg) contrast(92%) brightness(92%);
+    }
+    .he-map-topbar {
+      position: absolute; top: 10px; left: 10px; right: 10px; z-index: 10;
+      display: flex; align-items: center; gap: 7px; pointer-events: none;
+    }
+    .he-map-search-wrap {
+      flex: 1; pointer-events: auto; background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 12px;
+      padding: 6px 10px; display: flex; align-items: center; gap: 6px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); backdrop-filter: blur(8px);
+    }
+    .he-map-search-wrap input {
+      width: 100%; background: transparent; border: none; outline: none;
+      color: #fff; font-size: 13px; font-weight: 600;
+    }
+    .he-map-search-wrap input::placeholder { color: #94a3b8; }
+    .he-map-close-btn {
+      pointer-events: auto; width: 38px; height: 38px; border-radius: 50%;
+      background: rgba(15, 23, 42, 0.9); color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25); font-size: 20px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); flex-shrink: 0;
+    }
+    .he-map-controls {
+      position: absolute; right: 10px; bottom: 18px; z-index: 10;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .he-map-ctrl-btn {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: rgba(15, 23, 42, 0.9); color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.22); font-size: 16px; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); backdrop-filter: blur(6px);
+    }
+    .he-map-ctrl-btn:active { transform: scale(0.93); }
+    .he-map-ctrl-pill {
+      position: absolute; left: 10px; bottom: 18px; z-index: 10;
+      background: rgba(15, 23, 42, 0.9); color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 10px;
+      padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); backdrop-filter: blur(6px);
+    }
+    .he-map-fallback {
+      position: absolute; inset: 0; z-index: 5; display: none;
+      align-items: center; justify-content: center; flex-direction: column; gap: 6px;
+      padding: 18px; text-align: center; color: #e2e8f0; background: #0f172a;
+      font-size: 12.5px;
+    }
+
+    /* Live Bottom Sheet */
+    .he-bottom-sheet {
+      flex: 1; background: #ffffff; border-top-left-radius: 20px; border-top-right-radius: 20px;
+      margin-top: -12px; position: relative; z-index: 12;
+      display: flex; flex-direction: column; min-height: 0;
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.28);
+      padding: 8px 13px 12px;
+    }
+    .he-sheet-handle {
+      width: 42px; height: 4px; border-radius: 99px; background: #cbd5e1;
+      margin: 0 auto 8px; flex-shrink: 0;
+    }
+    .he-sheet-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 8px; flex-shrink: 0; flex-wrap: wrap;
+    }
+    .he-sheet-title {
+      font-size: 14px; font-weight: 900; color: #0f172a;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .he-summary-badge {
+      background: #dcfce7; color: #166534; border: 1px solid #86efac;
+      border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 800;
+      white-space: nowrap;
+    }
+    .he-share-live-btn {
+      width: 100%; background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      color: #fff; border: none; border-radius: 12px; padding: 10px 12px;
+      font-size: 13px; font-weight: 800; cursor: pointer; margin-bottom: 9px;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3); flex-shrink: 0;
+    }
+    .he-share-live-btn:active { transform: scale(0.98); }
+    #staff-track-list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 10px; }
+
+    /* Custom AdvancedMarkerElement Live Markers */
+    .he-live-marker {
+      display: flex; flex-direction: column; align-items: center; cursor: pointer;
+      transform: translateY(0); user-select: none;
+    }
+    .he-marker-pill {
+      background: rgba(15, 23, 42, 0.92); color: #fff; padding: 3px 8px;
+      border-radius: 999px; font-size: 10.5px; font-weight: 800; white-space: nowrap;
+      border: 1.5px solid #22c55e; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      margin-bottom: 3px; letter-spacing: 0.1px;
+    }
+    .he-marker-pill.stopped { border-color: #16a34a; background: rgba(20, 83, 45, 0.95); }
+    .he-marker-pill.offline { border-color: #94a3b8; background: rgba(51, 65, 85, 0.92); color: #e2e8f0; }
+    .he-marker-pin {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: #16a34a; border: 2.5px solid #fff; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45); position: relative;
+    }
+    .he-marker-pin.moving::before {
+      content: ""; position: absolute; inset: -4px; border-radius: 50%;
+      border: 2.5px solid #4ade80; animation: heMarkerPulse 1.6s ease-out infinite;
+    }
+    .he-marker-pin.stopped { background: #15803d; }
+    .he-marker-pin.offline { background: #64748b; border-color: #e2e8f0; }
+    @keyframes heMarkerPulse {
+      0% { transform: scale(0.95); opacity: 0.95; }
+      70% { transform: scale(1.55); opacity: 0; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
 
     /* Centered Warning Popup */
     .modal-overlay.center-popup { align-items: center; padding: 16px; }
@@ -743,6 +919,12 @@
   <style id="dynamic-print-page">@page { margin: 8mm; }</style>
 </head>
 <body>
+  <!-- Google Maps Platform Quota Notice Banner (hidden unless quota exceeded) -->
+  <div id="gmp-quota-banner" role="alert">
+    Google Maps Platform quota reached. If you are the app owner, visit
+    <a href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors" target="_blank" rel="noopener noreferrer">maps developer site</a>
+    for instructions to update your account.
+  </div>
   <!-- ==================== LOGIN GATE PAGE (BEFORE DASHBOARD) ==================== -->
 <div id="login-gate-overlay" style="position:fixed; inset:0; z-index:9999; background:linear-gradient(135deg,#1e3a8a 0%,#172554 100%); display:flex; align-items:center; justify-content:center; padding:16px; overflow-y:auto;">
   <div style="width:100%; max-width:390px; background:#fff; border-radius:18px; padding:22px 18px; box-shadow:0 20px 50px rgba(0,0,0,0.4); border-top:5px solid #f59e0b;">
@@ -969,6 +1151,10 @@
           <div>
             <label class="form-label" for="product-company-select">Select Product (கம்பெனி தேர்வு)</label>
             <select id="product-company-select" class="select"></select>
+          </div>
+          <div style="margin-top:6px;">
+            <input type="file" id="bulk-import-file" accept=".xlsx,.xls,.csv,.pdf" style="display:none;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-bulk-import-products" style="width:100%;">📥 Import Excel / CSV / PDF (Bulk)</button>
           </div>
         </div>
         <div class="pills" id="products-company-filter"></div>
@@ -1797,6 +1983,36 @@
     </div>
   </div>
 
+  <!-- Excel / CSV / PDF Bulk Import Preview Modal -->
+  <div id="modal-bulk-import-preview" class="modal-overlay">
+    <div class="modal-sheet" style="max-height:94vh; max-width:680px;">
+      <div class="modal-head">
+        <div class="modal-title">📥 Bulk Import Preview (3 Fields)</div>
+        <button type="button" class="modal-close" data-close="modal-bulk-import-preview">×</button>
+      </div>
+      <div id="bulk-import-summary" class="meta-text" style="margin-bottom:8px; font-weight:700; color:var(--primary);"></div>
+      <div class="table-wrap" style="max-height:56vh; overflow:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:36%;">Product Name</th>
+              <th style="width:20%;">Purchase Rate (₹)</th>
+              <th style="width:20%;">HSN Code</th>
+              <th style="width:14%; text-align:center;">Status</th>
+              <th style="width:10%; text-align:center;">Del</th>
+            </tr>
+          </thead>
+          <tbody id="bulk-import-tbody"></tbody>
+        </table>
+      </div>
+      <div class="toolbar-row" style="margin-top:10px; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline btn-sm" id="btn-bulk-import-add-row">+ Row</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-bulk-import-preview')">Cancel</button>
+        <button type="button" class="btn btn-success" style="flex:1; min-width:170px;" id="btn-bulk-import-confirm">✅ Confirm &amp; Save to App</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Review Modal -->
   <div id="modal-review" class="modal-overlay">
     <div class="modal-sheet">
@@ -2085,18 +2301,68 @@
     </div>
   </div>
 
-  <!-- Admin-Only Staff Live Geo-Tracking Modal -->
+  <!-- Admin-Only Staff Live Google Maps Tracking Modal & Bottom Sheet -->
   <div id="modal-staff-tracking" class="modal-overlay">
-    <div class="modal-sheet" style="max-height:92vh;">
-      <div class="modal-head">
-        <div class="modal-title">📍 Staff Tracking / Live Location (Admin)</div>
-        <button type="button" class="modal-close" data-close="modal-staff-tracking">×</button>
+    <div class="he-track-shell">
+      <div class="he-map-stage">
+        <div id="staff-google-map"></div>
+        <div id="staff-map-fallback" class="he-map-fallback">
+          <div style="font-size:28px;">🗺️</div>
+          <div style="font-weight:800;">Google Map ஏற்ற முடியவில்லை</div>
+          <div id="staff-map-fallback-msg" style="color:#94a3b8;">கீழே உள்ள பட்டியலில் நேரடி GPS தகவல்களைப் பார்க்கவும்.</div>
+        </div>
+
+        <!-- Floating Top Search & Close -->
+        <div class="he-map-topbar">
+          <div class="he-map-search-wrap">
+            <span style="font-size:14px;">🔍</span>
+            <input type="search" id="staff-track-search" placeholder="Staff பெயர் / ID தேடுக..." oninput="onStaffTrackSearch()">
+          </div>
+          <button type="button" class="he-map-close-btn" data-close="modal-staff-tracking" aria-label="Close">×</button>
+        </div>
+
+        <!-- Floating Map Style & Recenter -->
+        <button type="button" class="he-map-ctrl-pill" id="btn-map-mode-toggle" onclick="toggleStaffMapMode()">
+          🛰 Hybrid
+        </button>
+        <div class="he-map-controls">
+          <button type="button" class="he-map-ctrl-btn" title="Recenter on Staff" onclick="recenterAllStaff()">🎯</button>
+          <button type="button" class="he-map-ctrl-btn" title="Zoom In" onclick="zoomStaffMap(1)">+</button>
+          <button type="button" class="he-map-ctrl-btn" title="Zoom Out" onclick="zoomStaffMap(-1)">−</button>
+          <button type="button" class="he-map-ctrl-btn" title="Refresh" onclick="renderStaffTracking(true)">↻</button>
+        </div>
       </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span class="meta-text" id="staff-track-meta">நேரடி GPS தகவல் (Firebase Live Sync)</span>
-        <button type="button" class="btn btn-outline btn-sm" onclick="renderStaffTracking()">↻ Refresh</button>
+
+      <!-- Bottom Sheet -->
+      <div class="he-bottom-sheet">
+        <div class="he-sheet-handle"></div>
+        <div class="he-sheet-head">
+          <div class="he-sheet-title">
+            <span class="live-dot pulse"></span>
+            Staff Live Location (நேரடி இருப்பிடம்)
+          </div>
+          <span class="he-summary-badge" id="staff-live-summary-badge">🟢 0 Online • 0 Staff</span>
+        </div>
+        <button type="button" class="he-share-live-btn" onclick="shareLiveLocationsList()">
+          <span>📤</span> Share Live Location (நேரடி லொகேஷன் ஷேர்)
+        </button>
+        <div id="staff-track-list"></div>
       </div>
-      <div id="staff-track-list" style="max-height:66vh; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Staff Delete Confirmation Modal -->
+  <div id="modal-staff-delete-confirm" class="modal-overlay center-popup" style="z-index:350;" onclick="if(event.target===this) closeModal('modal-staff-delete-confirm')">
+    <div class="modal-sheet" style="text-align:center;">
+      <div style="font-size:34px; margin-bottom:6px;">🗑️</div>
+      <div style="font-size:15px; font-weight:900; color:var(--danger); margin-bottom:8px;">Staff நீக்கம்</div>
+      <p id="staff-delete-confirm-msg" style="font-size:13.5px; font-weight:700; color:var(--text); line-height:1.5; margin-bottom:14px;">
+        நிச்சயமாக நீக்க வேண்டுமா?
+      </p>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal('modal-staff-delete-confirm')">ரத்து</button>
+        <button type="button" class="btn btn-danger" style="flex:1;" onclick="confirmDeleteStaffLoc()">நீக்கு (Delete)</button>
+      </div>
     </div>
   </div>
 
@@ -2356,14 +2622,44 @@
     /* ---------------- MULTI-USER LOGIN, SESSION, BACK LOCK & STAFF LIVE TRACKING ---------------- */
     const SESSION_STORAGE_KEY = 'he_logged_in_session_v1';
     const STAFF_LOC_STORAGE_KEY = 'he_staff_locations_v1';
+    const TRACKING_STATE_KEY = 'he_staff_tracking_state_v1';
+    const LOC_QUEUE_DB_NAME = 'he_loc_queue_db';
+    const LOC_QUEUE_STORE = 'pending';
+    // User-supplied depot center coordinates: Vandavasi, Tamil Nadu
+    const VANDAVASI_CENTER = { lat: 11.27491, lng: 79.71934 };
+    const GMP_ATTRIBUTION_ID = 'gmp_mcp_codeassist_v1_aistudio';
+
     let isUserLoggedIn = false;
     let currentTab = 'dashboard';
     let staffGeoWatchId = null;
+    let staffSyncIntervalId = null;
+    let staffWakeLock = null;
     let lastStaffGeoPushAt = 0;
+    let lastCapturedPosition = null;
+    let prevGeoSample = null;
     let activeStaffSession = null;
     let gpsDeniedShownForSession = false;
     let staffTrackStatusTimer = null;
+    let pendingDeleteStaffLoc = null;
+    let selectedMapStaffId = null;
+    let staffSearchQuery = '';
     window._pendingStaffLocPush = null;
+
+    // Quota Banner listener
+    window.addEventListener('gmp-quota-exceeded', () => {
+      const banner = document.getElementById('gmp-quota-banner');
+      if (banner) banner.style.display = 'block';
+    });
+
+    // Safe HTML escaper for dynamic marker pills & staff cards
+    function escapeTrackHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     function isValidStaffValue(val) {
       if (val === null || val === undefined) return false;
@@ -2388,6 +2684,153 @@
       };
     }
 
+    function normalizeTimestampISO(ts) {
+      if (!ts) return '';
+      if (typeof ts === 'string') return ts;
+      if (typeof ts === 'number' && isFinite(ts)) return new Date(ts).toISOString();
+      if (typeof ts === 'object') {
+        if (typeof ts.toDate === 'function') {
+          try { return ts.toDate().toISOString(); } catch (e) {}
+        }
+        if (typeof ts.toMillis === 'function') {
+          try { return new Date(ts.toMillis()).toISOString(); } catch (e) {}
+        }
+        if (typeof ts.seconds === 'number') {
+          return new Date(ts.seconds * 1000).toISOString();
+        }
+      }
+      return '';
+    }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (deg) => deg * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    // IndexedDB offline queue for background location sync
+    function openLocQueueDb() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('No IDB'));
+        const req = indexedDB.open(LOC_QUEUE_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const idb = req.result;
+          if (!idb.objectStoreNames.contains(LOC_QUEUE_STORE)) {
+            idb.createObjectStore(LOC_QUEUE_STORE, { keyPath: 'staff_id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function enqueuePendingLocation(payload) {
+      try {
+        const idb = await openLocQueueDb();
+        await new Promise((resolve) => {
+          const tx = idb.transaction(LOC_QUEUE_STORE, 'readwrite');
+          tx.objectStore(LOC_QUEUE_STORE).put(payload);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+        if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+          const reg = await navigator.serviceWorker.ready;
+          if (reg && 'sync' in reg) {
+            await reg.sync.register('sync-staff-location').catch(() => {});
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function clearPendingLocationsQueue() {
+      try {
+        const idb = await openLocQueueDb();
+        await new Promise((resolve) => {
+          const tx = idb.transaction(LOC_QUEUE_STORE, 'readwrite');
+          tx.objectStore(LOC_QUEUE_STORE).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_LOC_QUEUE' });
+        }
+      } catch (e) {}
+    }
+
+    async function flushQueuedLocations(items) {
+      if (!Array.isArray(items) || !items.length || !window.saveStaffLocationToCloud) return;
+      for (const item of items) {
+        if (item && isValidStaffValue(item.staff_id) && isValidStaffValue(item.name)) {
+          await window.saveStaffLocationToCloud(item.staff_id, item);
+        }
+      }
+      await clearPendingLocationsQueue();
+    }
+
+    // Register Service Worker for offline shell + Background Sync
+    function registerHappyServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      try {
+        navigator.serviceWorker.register('/sw.js').then((reg) => {
+          if (reg && reg.active) {
+            reg.active.postMessage({ type: 'PING' });
+          }
+        }).catch(() => {});
+        navigator.serviceWorker.addEventListener('message', (event) => {
+          const data = event.data || {};
+          if (data.type === 'FLUSH_STAFF_LOCATIONS' && Array.isArray(data.items)) {
+            flushQueuedLocations(data.items);
+          }
+        });
+      } catch (e) {}
+    }
+    registerHappyServiceWorker();
+
+    // Flush queued offline locations when browser regains connectivity
+    window.addEventListener('online', async () => {
+      try {
+        const idb = await openLocQueueDb();
+        const items = await new Promise((resolve) => {
+          const tx = idb.transaction(LOC_QUEUE_STORE, 'readonly');
+          const req = tx.objectStore(LOC_QUEUE_STORE).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+        if (items.length) await flushQueuedLocations(items);
+      } catch (e) {}
+    });
+
+    // Screen Wake Lock API to keep GPS tracking reliable on mobile screens
+    async function requestTrackingWakeLock() {
+      try {
+        if (!('wakeLock' in navigator) || !activeStaffSession) return;
+        if (staffWakeLock && !staffWakeLock.released) return;
+        staffWakeLock = await navigator.wakeLock.request('screen');
+        staffWakeLock.addEventListener('release', () => { staffWakeLock = null; });
+      } catch (e) {}
+    }
+
+    async function releaseTrackingWakeLock() {
+      try {
+        if (staffWakeLock) {
+          await staffWakeLock.release();
+          staffWakeLock = null;
+        }
+      } catch (e) { staffWakeLock = null; }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && activeStaffSession) {
+        requestTrackingWakeLock();
+        if (lastCapturedPosition) pushStaffPositionNow(lastCapturedPosition, false);
+      }
+    });
+
     let liveStaffLocations = (() => {
       try {
         const r = localStorage.getItem(STAFF_LOC_STORAGE_KEY);
@@ -2396,8 +2839,9 @@
           const filtered = {};
           Object.keys(parsed).forEach(k => {
             const item = parsed[k];
-            if (isValidStaffValue(k) && item && typeof item === 'object' && isValidStaffValue(item.staffId || k) && isValidStaffValue(item.name)) {
-              filtered[k] = item;
+            const sid = item ? (item.staff_id || item.staffId || k) : '';
+            if (isValidStaffValue(k) && item && typeof item === 'object' && isValidStaffValue(sid) && isValidStaffValue(item.name)) {
+              filtered[sid] = item;
             }
           });
           return filtered;
@@ -2405,6 +2849,21 @@
       } catch (e) {}
       return {};
     })();
+
+    function saveTrackingState(active, userObj) {
+      try {
+        if (active && userObj) {
+          localStorage.setItem(TRACKING_STATE_KEY, JSON.stringify({
+            active: true,
+            staff_id: userObj.id,
+            name: userObj.name,
+            updatedAt: new Date().toISOString()
+          }));
+        } else {
+          localStorage.removeItem(TRACKING_STATE_KEY);
+        }
+      } catch (e) {}
+    }
 
     function lockBackButtonHistory() {
       try {
@@ -2437,6 +2896,83 @@
       showToast("வெளியேற 'Logout' பட்டனை அழுத்தவும்");
     });
 
+    async function readBatteryPercent() {
+      try {
+        if (navigator.getBattery) {
+          const bat = await navigator.getBattery();
+          if (bat && typeof bat.level === 'number' && isFinite(bat.level)) {
+            return Math.max(0, Math.min(100, Math.round(bat.level * 100)));
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function pushStaffPositionNow(pos, force) {
+      if (!activeStaffSession) return;
+      const staffId = activeStaffSession.id;
+      const staffName = activeStaffSession.name;
+      const username = activeStaffSession.username || staffId;
+      if (!isValidStaffValue(staffId) || !isValidStaffValue(staffName)) return;
+      if (!pos || !pos.coords || !isFinite(pos.coords.latitude) || !isFinite(pos.coords.longitude)) return;
+
+      const now = Date.now();
+      if (!force && (now - lastStaffGeoPushAt < 14500)) return;
+      lastStaffGeoPushAt = now;
+
+      const latVal = Number(pos.coords.latitude.toFixed(6));
+      const lngVal = Number(pos.coords.longitude.toFixed(6));
+
+      // Compute speed in km/h from GPS or fallback Haversine distance delta
+      let speedKmh = 0;
+      if (pos.coords.speed != null && isFinite(pos.coords.speed) && pos.coords.speed >= 0) {
+        speedKmh = Math.round(pos.coords.speed * 3.6);
+      } else if (prevGeoSample && (now - prevGeoSample.ts >= 2000)) {
+        const distM = haversineMeters(prevGeoSample.lat, prevGeoSample.lng, latVal, lngVal);
+        const dtSec = (now - prevGeoSample.ts) / 1000;
+        if (distM > 5 && dtSec > 0) {
+          const computed = Math.round((distM / dtSec) * 3.6);
+          if (computed <= 180) speedKmh = computed;
+        }
+      }
+      prevGeoSample = { lat: latVal, lng: lngVal, ts: now };
+
+      const batteryPct = await readBatteryPercent();
+      const statusLabel = speedKmh >= 2 ? 'Moving' : 'Stopped';
+      const isoNow = new Date().toISOString();
+
+      const entry = {
+        staff_id: staffId,
+        staffId: staffId,
+        name: staffName,
+        username: username,
+        latitude: latVal,
+        longitude: lngVal,
+        speed: speedKmh,
+        battery: batteryPct,
+        status: statusLabel,
+        is_active: true,
+        accuracy: Math.round(pos.coords.accuracy || 0),
+        last_updated: isoNow,
+        updatedAt: isoNow
+      };
+
+      liveStaffLocations[staffId] = entry;
+      try { localStorage.setItem(STAFF_LOC_STORAGE_KEY, JSON.stringify(liveStaffLocations)); } catch (e) {}
+
+      if (navigator.onLine && window.saveStaffLocationToCloud) {
+        try {
+          await window.saveStaffLocationToCloud(staffId, entry);
+        } catch (err) {
+          enqueuePendingLocation(entry);
+        }
+      } else if (!navigator.onLine) {
+        enqueuePendingLocation(entry);
+      } else {
+        window._pendingStaffLocPush = { staffId, entry };
+      }
+    }
+
     function startStaffTracking(userObj) {
       stopStaffTracking(false);
       if (!userObj || userObj.role !== 'STAFF') return;
@@ -2448,41 +2984,22 @@
       const { staffId, staffName, username } = ident;
       activeStaffSession = Object.assign({}, userObj, { id: staffId, name: staffName, username });
       gpsDeniedShownForSession = false;
+      lastCapturedPosition = null;
+      prevGeoSample = null;
+      saveTrackingState(true, activeStaffSession);
+      requestTrackingWakeLock();
+
       if (!navigator.geolocation) {
         showGpsAlert('இந்த மொபைல்/பிரவுசரில் GPS (Geolocation) ஆதரவு இல்லை.');
         return;
       }
-      const pushPos = (pos, force) => {
-        if (!isValidStaffValue(staffId) || !isValidStaffValue(staffName)) return;
-        if (!pos || !pos.coords || !isFinite(pos.coords.latitude) || !isFinite(pos.coords.longitude)) return;
-        const now = Date.now();
-        if (!force && (now - lastStaffGeoPushAt < 4500)) return;
-        lastStaffGeoPushAt = now;
-        const latVal = Number(pos.coords.latitude.toFixed(6));
-        const lngVal = Number(pos.coords.longitude.toFixed(6));
-        const entry = {
-          staffId,
-          name: staffName,
-          username,
-          latitude: latVal,
-          longitude: lngVal,
-          lat: latVal,
-          lng: lngVal,
-          accuracy: Math.round(pos.coords.accuracy || 0),
-          status: 'online',
-          updatedAt: new Date().toISOString()
-        };
-        liveStaffLocations[staffId] = entry;
-        try { localStorage.setItem(STAFF_LOC_STORAGE_KEY, JSON.stringify(liveStaffLocations)); } catch (e) {}
-        if (window.saveStaffLocationToCloud) {
-          window.saveStaffLocationToCloud(staffId, entry);
-        } else {
-          window._pendingStaffLocPush = { staffId, entry };
-        }
-      };
+
       try {
         staffGeoWatchId = navigator.geolocation.watchPosition(
-          pos => pushPos(pos, lastStaffGeoPushAt === 0),
+          pos => {
+            lastCapturedPosition = pos;
+            pushStaffPositionNow(pos, lastStaffGeoPushAt === 0);
+          },
           err => {
             if (err && err.code === 1) {
               showToast('GPS Permission denied! Location ஆன் செய்யவும்.');
@@ -2494,9 +3011,16 @@
               showToast('GPS signal கிடைக்கவில்லை. மொபைல் Location ஆன் செய்துள்ளதா என சரிபார்க்கவும்.');
             }
           },
-          { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+          { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
         );
       } catch (e) {}
+
+      // Guaranteed 15-second heartbeat sync to Firestore staff_locations
+      staffSyncIntervalId = setInterval(() => {
+        if (activeStaffSession && lastCapturedPosition) {
+          pushStaffPositionNow(lastCapturedPosition, true);
+        }
+      }, 15000);
     }
 
     function showGpsAlert(msg) {
@@ -2510,7 +3034,14 @@
         try { navigator.geolocation.clearWatch(staffGeoWatchId); } catch (e) {}
         staffGeoWatchId = null;
       }
+      if (staffSyncIntervalId) {
+        clearInterval(staffSyncIntervalId);
+        staffSyncIntervalId = null;
+      }
+      releaseTrackingWakeLock();
+
       if (markOffline) {
+        saveTrackingState(false, null);
         let sess = activeStaffSession;
         if (!sess) {
           try {
@@ -2523,12 +3054,17 @@
           if (ident) {
             const { staffId, staffName, username } = ident;
             const prev = (liveStaffLocations && liveStaffLocations[staffId]) || {};
+            const isoNow = new Date().toISOString();
             const offlineEntry = Object.assign({}, prev, {
-              staffId,
+              staff_id: staffId,
+              staffId: staffId,
               name: isValidStaffValue(prev.name) ? String(prev.name).trim() : staffName,
               username: isValidStaffValue(prev.username) ? String(prev.username).trim() : username,
-              status: 'offline',
-              updatedAt: new Date().toISOString()
+              speed: 0,
+              status: 'Offline',
+              is_active: false,
+              last_updated: isoNow,
+              updatedAt: isoNow
             });
             liveStaffLocations[staffId] = offlineEntry;
             try { localStorage.setItem(STAFF_LOC_STORAGE_KEY, JSON.stringify(liveStaffLocations)); } catch (e) {}
@@ -2541,17 +3077,34 @@
         }
         activeStaffSession = null;
         lastStaffGeoPushAt = 0;
+        lastCapturedPosition = null;
+        prevGeoSample = null;
       }
+    }
+
+    function getLocUpdatedIso(loc) {
+      if (!loc || typeof loc !== 'object') return '';
+      return normalizeTimestampISO(loc.last_updated || loc.updatedAt);
     }
 
     function isStaffRecordOnline(loc) {
       if (!loc || typeof loc !== 'object') return false;
-      if (loc.status === 'offline') return false;
-      if (!loc.updatedAt) return false;
-      const updatedMs = new Date(loc.updatedAt).getTime();
+      const st = String(loc.status || '').toLowerCase();
+      if (st === 'offline' || loc.is_active === false) return false;
+      const iso = getLocUpdatedIso(loc);
+      if (!iso) return false;
+      const updatedMs = new Date(iso).getTime();
       if (isNaN(updatedMs)) return false;
       const diffMinutes = (Date.now() - updatedMs) / 60000;
       return diffMinutes <= 5;
+    }
+
+    function getStaffDisplayState(loc) {
+      const online = isStaffRecordOnline(loc);
+      if (!online) return 'Offline';
+      const spd = Number(loc && loc.speed != null ? loc.speed : 0);
+      if (String(loc.status || '').toLowerCase() === 'moving' || spd >= 2) return 'Moving';
+      return 'Stopped';
     }
 
     function ensureStaffStatusTimer() {
@@ -2561,6 +3114,17 @@
           renderStaffTracking();
         }
       }, 30000);
+    }
+
+    function formatTimeAgoShort(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '—';
+      const diffSec = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+      if (diffSec < 60) return 'just now';
+      if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+      if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
     }
 
     function formatTimeAgo(iso) {
@@ -2575,14 +3139,318 @@
       return clock;
     }
 
-    function openStaffTrackingModal() {
-      if (currentUserRole !== 'ADMIN') return showToast('Admin மட்டுமே பார்க்க முடியும்!');
-      renderStaffTracking();
-      openModal('modal-staff-tracking');
+    /* ---------------- GOOGLE MAPS JS API (AdvancedMarkerElement + Smooth Animation) ---------------- */
+    let heGoogleMap = null;
+    let heInfoWindow = null;
+    let heMapsReadyPromise = null;
+    let heAdvancedMarkerCtor = null;
+    let heMapIsDarkMode = false;
+    const heStaffMarkers = new Map(); // staffId -> { marker, pos, rafId, stateKey }
+
+    function getConfiguredGmpApiKey() {
+      const k = (window.__GMP_API_KEY__ || '').trim();
+      if (!k || k === '%VITE_GOOGLE_MAPS_API_KEY%' || k.startsWith('%VITE_')) return '';
+      return k;
     }
 
-    function renderStaffTracking() {
-      const cardSum = document.getElementById('dash-tracking-summary');
+    function loadGoogleMapsBootstrap() {
+      if (heMapsReadyPromise) return heMapsReadyPromise;
+      const apiKey = getConfiguredGmpApiKey();
+      if (!apiKey) {
+        return Promise.reject(new Error('Google Maps API key is not configured.'));
+      }
+      heMapsReadyPromise = new Promise((resolve, reject) => {
+        // Inline official dynamic library import bootstrap
+        ((g) => {
+          var h, a, k, p = "The Google Maps JavaScript API", c = "google", l = "importLibrary", q = "__ib__", m = document, b = window;
+          b = b[c] || (b[c] = {});
+          var d = b.maps || (b.maps = {}), r = new Set, e = new URLSearchParams, u = () => h || (h = new Promise(async (f, n) => {
+            await (a = m.createElement("script"));
+            e.set("libraries", [...r] + "");
+            for (k in g) e.set(k.replace(/[A-Z]/g, t => "_" + t[0].toLowerCase()), g[k]);
+            e.set("callback", c + ".maps." + q);
+            a.src = `https://maps.${c}apis.com/maps/api/js?` + e;
+            d[q] = f;
+            a.onerror = () => h = n(Error(p + " could not load."));
+            a.nonce = m.querySelector("script[nonce]")?.nonce || "";
+            m.head.append(a);
+          }));
+          d[l] ? console.warn(p + " only loads once.") : d[l] = (f, ...n) => r.add(f) && u().then(() => d[l](f, ...n));
+        })({
+          key: apiKey,
+          v: "weekly",
+          language: "en",
+          region: "IN"
+        });
+
+        Promise.all([
+          google.maps.importLibrary("maps"),
+          google.maps.importLibrary("marker"),
+          google.maps.importLibrary("core")
+        ]).then(([mapsLib, markerLib]) => {
+          heAdvancedMarkerCtor = markerLib.AdvancedMarkerElement;
+          resolve({ mapsLib, markerLib });
+        }).catch((err) => {
+          heMapsReadyPromise = null;
+          reject(err);
+        });
+      });
+      return heMapsReadyPromise;
+    }
+
+    async function initStaffGoogleMap() {
+      const mapEl = document.getElementById('staff-google-map');
+      const fallbackEl = document.getElementById('staff-map-fallback');
+      const fallbackMsg = document.getElementById('staff-map-fallback-msg');
+      if (!mapEl) return;
+
+      if (heGoogleMap) {
+        try { updateStaffMapMarkers(getMergedStaffRows()); } catch (e) {}
+        return;
+      }
+
+      try {
+        const { mapsLib } = await loadGoogleMapsBootstrap();
+        if (fallbackEl) fallbackEl.style.display = 'none';
+        heGoogleMap = new mapsLib.Map(mapEl, {
+          center: VANDAVASI_CENTER,
+          zoom: 13,
+          mapId: 'DEMO_MAP_ID',
+          mapTypeId: 'hybrid',
+          disableDefaultUI: true,
+          gestureHandling: 'greedy',
+          internalUsageAttributionIds: [GMP_ATTRIBUTION_ID]
+        });
+        heInfoWindow = new mapsLib.InfoWindow();
+        applyStaffMapVisualMode();
+        updateStaffMapMarkers(getMergedStaffRows());
+        const rowsWithCoords = getMergedStaffRows().filter(r => r.hasCoords);
+        if (rowsWithCoords.length) recenterAllStaff();
+      } catch (err) {
+        console.error('Google Map init error:', err);
+        if (fallbackEl) fallbackEl.style.display = 'flex';
+        if (fallbackMsg) fallbackMsg.textContent = 'Google Map load ஆகவில்லை. கீழே உள்ள பட்டியலில் GPS / Route விவரங்களைப் பார்க்கவும்.';
+      }
+    }
+
+    function applyStaffMapVisualMode() {
+      const mapEl = document.getElementById('staff-google-map');
+      const btn = document.getElementById('btn-map-mode-toggle');
+      if (!heGoogleMap || !mapEl) return;
+      if (heMapIsDarkMode) {
+        heGoogleMap.setMapTypeId('roadmap');
+        mapEl.classList.add('he-map-dark');
+        if (btn) btn.textContent = '🌙 Dark Map';
+      } else {
+        heGoogleMap.setMapTypeId('hybrid');
+        mapEl.classList.remove('he-map-dark');
+        if (btn) btn.textContent = '🛰 Hybrid';
+      }
+    }
+
+    function toggleStaffMapMode() {
+      heMapIsDarkMode = !heMapIsDarkMode;
+      applyStaffMapVisualMode();
+    }
+
+    function zoomStaffMap(delta) {
+      if (!heGoogleMap) return;
+      const z = heGoogleMap.getZoom() || 13;
+      heGoogleMap.setZoom(Math.max(4, Math.min(21, z + delta)));
+    }
+
+    function recenterAllStaff() {
+      if (!heGoogleMap) return;
+      const rows = getFilteredStaffRows(getMergedStaffRows()).filter(r => r.hasCoords);
+      if (!rows.length) {
+        heGoogleMap.panTo(VANDAVASI_CENTER);
+        heGoogleMap.setZoom(13);
+        return;
+      }
+      if (rows.length === 1) {
+        heGoogleMap.panTo({ lat: rows[0].latVal, lng: rows[0].lngVal });
+        heGoogleMap.setZoom(16);
+        return;
+      }
+      const bounds = new google.maps.LatLngBounds();
+      rows.forEach(r => bounds.extend({ lat: r.latVal, lng: r.lngVal }));
+      heGoogleMap.fitBounds(bounds, { top: 68, right: 56, bottom: 32, left: 32 });
+    }
+
+    function buildBikeSvgIcon() {
+      return `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3"/><circle cx="18.5" cy="17.5" r="3"/><path d="M15 6h3l2 5h-4l-3 6H8.5l2-6H15"/><path d="M8.5 11L6 8H4"/></svg>`;
+    }
+
+    function buildPinSvgIcon() {
+      return `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>`;
+    }
+
+    function buildMarkerElement(row) {
+      const wrap = document.createElement('div');
+      wrap.className = 'he-live-marker';
+      const st = row.displayState; // 'Moving' | 'Stopped' | 'Offline'
+      const pill = document.createElement('div');
+      const pin = document.createElement('div');
+      if (st === 'Moving') {
+        pill.className = 'he-marker-pill';
+        pill.textContent = `${row.name} (Live • ${row.speedVal} km/h)`;
+        pin.className = 'he-marker-pin moving';
+        pin.innerHTML = buildBikeSvgIcon();
+      } else if (st === 'Stopped') {
+        pill.className = 'he-marker-pill stopped';
+        pill.textContent = `${row.name} (Live • Stopped)`;
+        pin.className = 'he-marker-pin stopped';
+        pin.innerHTML = buildPinSvgIcon();
+      } else {
+        pill.className = 'he-marker-pill offline';
+        pill.textContent = `${row.name} (Offline • Last seen ${formatTimeAgoShort(row.updatedIso)})`;
+        pin.className = 'he-marker-pin offline';
+        pin.innerHTML = buildPinSvgIcon();
+      }
+      wrap.appendChild(pill);
+      wrap.appendChild(pin);
+      return wrap;
+    }
+
+    function animateMarkerPosition(entry, targetPos) {
+      if (entry.rafId) cancelAnimationFrame(entry.rafId);
+      const startPos = { lat: entry.pos.lat, lng: entry.pos.lng };
+      const dLat = targetPos.lat - startPos.lat;
+      const dLng = targetPos.lng - startPos.lng;
+      if (Math.abs(dLat) < 0.000002 && Math.abs(dLng) < 0.000002) {
+        entry.pos = { lat: targetPos.lat, lng: targetPos.lng };
+        entry.marker.position = entry.pos;
+        return;
+      }
+      const duration = 900;
+      const startTs = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - startTs) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const nextPos = {
+          lat: startPos.lat + dLat * eased,
+          lng: startPos.lng + dLng * eased
+        };
+        entry.pos = nextPos;
+        entry.marker.position = nextPos;
+        if (t < 1) {
+          entry.rafId = requestAnimationFrame(step);
+        } else {
+          entry.rafId = null;
+        }
+      };
+      entry.rafId = requestAnimationFrame(step);
+    }
+
+    function openMarkerInfoWindow(row, marker) {
+      if (!heInfoWindow || !heGoogleMap) return;
+      const stColor = row.displayState === 'Offline' ? '#64748b' : '#15803d';
+      const stLabel = row.displayState === 'Moving'
+        ? `LIVE • Moving ${row.speedVal} km/h`
+        : (row.displayState === 'Stopped' ? 'LIVE • Stopped' : 'OFFLINE');
+      const batText = row.batteryVal != null ? ` • 🔋 ${row.batteryVal}%` : '';
+      const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${row.latVal},${row.lngVal}`;
+      heInfoWindow.setContent(
+        `<div style="font-family:sans-serif; min-width:170px; color:#0f172a; line-height:1.45;">
+          <div style="font-weight:900; font-size:13.5px;">${escapeTrackHtml(row.name)}</div>
+          <div style="font-size:11px; font-weight:800; color:${stColor}; margin:2px 0;">${stLabel}${batText}</div>
+          <div style="font-size:11px; color:#475569;">📍 ${row.latVal.toFixed(5)}, ${row.lngVal.toFixed(5)}</div>
+          <div style="font-size:10.5px; color:#64748b; margin-bottom:6px;">🕒 ${escapeTrackHtml(formatTimeAgo(row.updatedIso))}</div>
+          <a href="${dirUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#16a34a; color:#fff; text-decoration:none; font-size:11px; font-weight:800; padding:4px 9px; border-radius:7px;">🧭 Route (வழி)</a>
+        </div>`
+      );
+      heInfoWindow.open({ map: heGoogleMap, anchor: marker });
+    }
+
+    function removeMarkerFromMap(staffId) {
+      const entry = heStaffMarkers.get(staffId);
+      if (entry) {
+        if (entry.rafId) cancelAnimationFrame(entry.rafId);
+        entry.marker.map = null;
+        heStaffMarkers.delete(staffId);
+      }
+    }
+
+    function updateStaffMapMarkers(allRows) {
+      if (!heGoogleMap || !heAdvancedMarkerCtor) return;
+      const visibleIds = new Set();
+      const filteredRows = getFilteredStaffRows(allRows);
+
+      filteredRows.forEach(row => {
+        if (!row.hasCoords) return;
+        visibleIds.add(row.staffId);
+        const targetPos = { lat: row.latVal, lng: row.lngVal };
+        const stateKey = `${row.name}|${row.displayState}|${row.speedVal}|${formatTimeAgoShort(row.updatedIso)}`;
+        const existing = heStaffMarkers.get(row.staffId);
+        if (existing) {
+          existing.row = row;
+          if (existing.stateKey !== stateKey) {
+            existing.stateKey = stateKey;
+            while (existing.marker.firstChild) existing.marker.removeChild(existing.marker.firstChild);
+            existing.marker.append(buildMarkerElement(row));
+          }
+          animateMarkerPosition(existing, targetPos);
+        } else {
+          const marker = new heAdvancedMarkerCtor({
+            map: heGoogleMap,
+            position: targetPos,
+            title: row.name
+          });
+          // Use marker.append() per modern AdvancedMarkerElement best practice
+          marker.append(buildMarkerElement(row));
+          const record = { marker, pos: targetPos, rafId: null, stateKey, row };
+          // Plain 'click' event works reliably on the weekly channel
+          marker.addEventListener('click', () => {
+            selectedMapStaffId = row.staffId;
+            openMarkerInfoWindow(record.row, marker);
+            highlightSelectedStaffCard(row.staffId);
+          });
+          heStaffMarkers.set(row.staffId, record);
+        }
+      });
+
+      // Remove stale/filtered/deleted markers
+      Array.from(heStaffMarkers.keys()).forEach(id => {
+        if (!visibleIds.has(id)) removeMarkerFromMap(id);
+      });
+    }
+
+    function highlightSelectedStaffCard(staffId) {
+      document.querySelectorAll('.staff-loc-item').forEach(el => {
+        el.classList.toggle('selected', el.getAttribute('data-staff-id') === staffId);
+      });
+    }
+
+    function focusStaffOnMap(staffId) {
+      const row = getMergedStaffRows().find(r => r.staffId === staffId);
+      if (!row || !row.hasCoords) return showToast('GPS coordinate இன்னும் கிடைக்கவில்லை');
+      selectedMapStaffId = staffId;
+      highlightSelectedStaffCard(staffId);
+      if (heGoogleMap) {
+        const pos = { lat: row.latVal, lng: row.lngVal };
+        heGoogleMap.panTo(pos);
+        heGoogleMap.setZoom(16);
+        const mk = heStaffMarkers.get(staffId);
+        if (mk) openMarkerInfoWindow(row, mk.marker);
+      }
+    }
+
+    function onStaffTrackSearch() {
+      const inp = document.getElementById('staff-track-search');
+      staffSearchQuery = inp ? inp.value.trim().toLowerCase() : '';
+      renderStaffTracking();
+      if (staffSearchQuery && heGoogleMap) {
+        const matches = getFilteredStaffRows(getMergedStaffRows()).filter(r => r.hasCoords);
+        if (matches.length === 1) {
+          heGoogleMap.panTo({ lat: matches[0].latVal, lng: matches[0].lngVal });
+          heGoogleMap.setZoom(16);
+        } else if (matches.length > 1) {
+          recenterAllStaff();
+        }
+      }
+    }
+
+    function getMergedStaffRows() {
       const auth = (typeof getAuthAccounts === 'function') ? getAuthAccounts() : { staff: [] };
       const allLocs = liveStaffLocations || {};
       const validLocEntries = Object.keys(allLocs)
@@ -2590,23 +3458,25 @@
         .map(k => {
           const item = allLocs[k];
           if (!item || typeof item !== 'object') return null;
-          const sid = isValidStaffValue(item.staffId) ? String(item.staffId).trim() : String(k).trim();
+          const sid = isValidStaffValue(item.staff_id) ? String(item.staff_id).trim() : (isValidStaffValue(item.staffId) ? String(item.staffId).trim() : String(k).trim());
           const sname = isValidStaffValue(item.name) ? String(item.name).trim() : '';
           if (!isValidStaffValue(sid) || !isValidStaffValue(sname)) return null;
           return Object.assign({}, item, {
+            staff_id: sid,
             staffId: sid,
             name: sname,
-            username: isValidStaffValue(item.username) ? String(item.username).trim() : ''
+            username: isValidStaffValue(item.username) ? String(item.username).trim() : '',
+            updatedIso: getLocUpdatedIso(item)
           });
         })
         .filter(Boolean)
-        .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+        .sort((a, b) => String(b.updatedIso || '').localeCompare(String(a.updatedIso || '')));
 
       const merged = new Map();
       (auth.staff || []).forEach(s => {
         const ident = resolveValidStaffIdentity(s);
         if (!ident) return;
-        const matchedLoc = validLocEntries.find(l => l.staffId === ident.staffId) || null;
+        const matchedLoc = validLocEntries.find(l => l.staff_id === ident.staffId) || null;
         merged.set(ident.staffId, {
           staffId: ident.staffId,
           name: ident.staffName,
@@ -2615,62 +3485,184 @@
         });
       });
       validLocEntries.forEach(loc => {
-        if (!merged.has(loc.staffId)) {
-          merged.set(loc.staffId, {
-            staffId: loc.staffId,
+        if (!merged.has(loc.staff_id)) {
+          merged.set(loc.staff_id, {
+            staffId: loc.staff_id,
             name: loc.name,
             username: loc.username || '',
             loc
           });
-        } else if (!merged.get(loc.staffId).loc) {
-          merged.get(loc.staffId).loc = loc;
+        } else if (!merged.get(loc.staff_id).loc) {
+          merged.get(loc.staff_id).loc = loc;
         }
       });
 
-      const rows = Array.from(merged.values()).filter(r => isValidStaffValue(r.staffId) && isValidStaffValue(r.name));
-      const onlineCount = rows.filter(r => isStaffRecordOnline(r.loc)).length;
-      if (cardSum) {
-        if (!validLocEntries.length) cardSum.textContent = 'இன்னும் GPS location எதுவும் பெறப்படவில்லை';
-        else cardSum.textContent = `🟢 ${onlineCount} Online / ${rows.length} Staff • கடைசி அப்டேட்: ${formatTimeAgo(validLocEntries[0].updatedAt)}`;
+      return Array.from(merged.values())
+        .filter(r => isValidStaffValue(r.staffId) && isValidStaffValue(r.name))
+        .map(r => {
+          const loc = r.loc;
+          const rawLat = loc ? (loc.latitude != null ? loc.latitude : loc.lat) : null;
+          const rawLng = loc ? (loc.longitude != null ? loc.longitude : loc.lng) : null;
+          const hasCoords = loc && rawLat != null && rawLng != null && isFinite(Number(rawLat)) && isFinite(Number(rawLng));
+          const latVal = hasCoords ? Number(rawLat) : null;
+          const lngVal = hasCoords ? Number(rawLng) : null;
+          const speedVal = (loc && loc.speed != null && isFinite(Number(loc.speed))) ? Math.max(0, Math.round(Number(loc.speed))) : 0;
+          const batteryVal = (loc && loc.battery != null && isFinite(Number(loc.battery))) ? Math.max(0, Math.min(100, Math.round(Number(loc.battery)))) : null;
+          const updatedIso = loc ? getLocUpdatedIso(loc) : '';
+          const isOnline = isStaffRecordOnline(loc);
+          const displayState = hasCoords ? getStaffDisplayState(loc) : (isOnline ? 'Stopped' : 'Offline');
+          return Object.assign({}, r, { hasCoords, latVal, lngVal, speedVal, batteryVal, updatedIso, isOnline, displayState });
+        });
+    }
+
+    function getFilteredStaffRows(rows) {
+      if (!staffSearchQuery) return rows;
+      return rows.filter(r =>
+        r.name.toLowerCase().includes(staffSearchQuery) ||
+        r.staffId.toLowerCase().includes(staffSearchQuery) ||
+        (r.username && r.username.toLowerCase().includes(staffSearchQuery))
+      );
+    }
+
+    function shareLiveLocationsList() {
+      const rows = getMergedStaffRows().filter(r => r.hasCoords);
+      if (!rows.length) {
+        return showToast('பகிர நேரடி GPS தகவல் இல்லை');
       }
+      const lines = ['Happy Enterprise — Staff Live Locations:'];
+      rows.forEach(r => {
+        const stTxt = r.displayState === 'Moving' ? `LIVE • Moving ${r.speedVal} km/h` : (r.displayState === 'Stopped' ? 'LIVE • Stopped' : 'OFFLINE');
+        lines.push(`• ${r.name} [${stTxt}] https://www.google.com/maps?q=${r.latVal},${r.lngVal}`);
+      });
+      const text = lines.join('\n');
+      if (navigator.share) {
+        navigator.share({ title: 'Happy Enterprise Live Locations', text }).catch(() => {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Live Locations link காப்பி செய்யப்பட்டது ✅')).catch(() => showToast('பகிர முடியவில்லை'));
+      } else {
+        showToast('பகிரும் வசதி இந்த பிரவுசரில் இல்லை');
+      }
+    }
+
+    function openDeleteStaffLocModal(staffId, name) {
+      if (!isValidStaffValue(staffId)) return;
+      pendingDeleteStaffLoc = { staffId: String(staffId).trim(), name: isValidStaffValue(name) ? String(name).trim() : staffId };
+      const msgEl = document.getElementById('staff-delete-confirm-msg');
+      if (msgEl) msgEl.textContent = `நிச்சயமாக ${pendingDeleteStaffLoc.name}-ஐ நீக்க வேண்டுமா?`;
+      openModal('modal-staff-delete-confirm');
+    }
+
+    async function confirmDeleteStaffLoc() {
+      if (!pendingDeleteStaffLoc) return;
+      const { staffId, name } = pendingDeleteStaffLoc;
+      pendingDeleteStaffLoc = null;
+      closeModal('modal-staff-delete-confirm');
+      try {
+        if (window.deleteStaffLocationFromCloud) {
+          await window.deleteStaffLocationFromCloud(staffId);
+        }
+        delete liveStaffLocations[staffId];
+        try { localStorage.setItem(STAFF_LOC_STORAGE_KEY, JSON.stringify(liveStaffLocations)); } catch (e) {}
+        removeMarkerFromMap(staffId);
+        renderStaffTracking();
+        showToast(`${name} நீக்கப்பட்டது ✅`);
+      } catch (err) {
+        console.error('Staff delete error:', err);
+        showToast('நீக்குவதில் பிழை ஏற்பட்டது. மீண்டும் முயற்சிக்கவும்.');
+      }
+    }
+
+    function openStaffTrackingModal() {
+      if (currentUserRole !== 'ADMIN') return showToast('Admin மட்டுமே பார்க்க முடியும்!');
+      renderStaffTracking();
+      openModal('modal-staff-tracking');
+      setTimeout(() => initStaffGoogleMap(), 120);
+    }
+
+    function renderStaffTracking(recenter) {
+      const cardSum = document.getElementById('dash-tracking-summary');
+      const badgeEl = document.getElementById('staff-live-summary-badge');
+      const rows = getMergedStaffRows();
+      const onlineCount = rows.filter(r => r.isOnline).length;
+      const sortedWithTime = rows.filter(r => r.updatedIso).sort((a, b) => String(b.updatedIso).localeCompare(String(a.updatedIso)));
+
+      if (cardSum) {
+        if (!sortedWithTime.length) cardSum.textContent = 'இன்னும் GPS location எதுவும் பெறப்படவில்லை';
+        else cardSum.textContent = `🟢 ${onlineCount} Online • ${rows.length} Staff • ${formatTimeAgoShort(sortedWithTime[0].updatedIso)}`;
+      }
+      if (badgeEl) {
+        badgeEl.textContent = `🟢 ${onlineCount} Online • ${rows.length} Staff`;
+      }
+
+      if (heGoogleMap) {
+        updateStaffMapMarkers(rows);
+        if (recenter) recenterAllStaff();
+      }
+
       const listEl = document.getElementById('staff-track-list');
       if (!listEl) return;
-      if (!rows.length) {
+      const filteredRows = getFilteredStaffRows(rows);
+      if (!filteredRows.length) {
         listEl.innerHTML = '<div class="empty-state">Staff கணக்குகள் அல்லது GPS பதிவுகள் இல்லை.</div>';
         return;
       }
-      listEl.innerHTML = rows.map(r => {
-        const loc = r.loc;
-        const latVal = loc ? (loc.latitude != null ? loc.latitude : loc.lat) : null;
-        const lngVal = loc ? (loc.longitude != null ? loc.longitude : loc.lng) : null;
-        const hasCoords = loc && latVal != null && lngVal != null && isFinite(Number(latVal)) && isFinite(Number(lngVal));
-        const isOnline = isStaffRecordOnline(loc);
-        const statusBadge = isOnline
-          ? '<span class="badge badge-green" style="font-size:10px;">ONLINE</span>'
-          : (hasCoords ? '<span class="badge" style="background:#e2e8f0; color:#475569; font-size:10px;">OFFLINE</span>' : '<span class="badge badge-blue" style="font-size:10px;">Waiting GPS</span>');
-        const userLabel = isValidStaffValue(r.username) ? ` <span class="meta-text">(${r.username})</span>` : '';
-        if (!hasCoords) {
-          return `<div class="staff-loc-item">
-            <div>
-              <div style="font-weight:800; font-size:13px;"><span class="live-dot ${isOnline ? '' : 'off'}"></span>${r.name}${userLabel}</div>
-              <div class="meta-text">இன்னும் GPS அப்டேட் வரவில்லை</div>
+
+      listEl.innerHTML = filteredRows.map(r => {
+        const safeId = escapeTrackHtml(r.staffId);
+        const safeName = escapeTrackHtml(r.name);
+        const jsId = r.staffId.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const jsName = r.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const userLabel = isValidStaffValue(r.username) ? ` <span class="meta-text">(${escapeTrackHtml(r.username)})</span>` : '';
+        const batChip = r.batteryVal != null ? ` • 🔋 ${r.batteryVal}%` : '';
+
+        let statusBadge = '<span class="badge badge-blue" style="font-size:10px;">Waiting GPS</span>';
+        let dotCls = 'off';
+        if (r.hasCoords) {
+          if (r.displayState === 'Moving') {
+            dotCls = 'pulse';
+            statusBadge = `<span class="badge badge-green" style="font-size:10px;">LIVE • Moving ${r.speedVal} km/h</span>`;
+          } else if (r.displayState === 'Stopped') {
+            dotCls = '';
+            statusBadge = '<span class="badge badge-green" style="font-size:10px;">LIVE • Stopped</span>';
+          } else {
+            dotCls = 'off';
+            statusBadge = '<span class="badge" style="background:#e2e8f0; color:#475569; font-size:10px;">OFFLINE</span>';
+          }
+        }
+
+        const itemCls = `staff-loc-item${r.displayState === 'Offline' && r.hasCoords ? ' offline' : ''}${selectedMapStaffId === r.staffId ? ' selected' : ''}`;
+        if (!r.hasCoords) {
+          return `<div class="${itemCls}" data-staff-id="${safeId}">
+            <div class="staff-loc-top">
+              <div>
+                <div style="font-weight:800; font-size:13px;"><span class="live-dot ${dotCls}"></span>${safeName}${userLabel}</div>
+                <div class="meta-text">இன்னும் GPS அப்டேட் வரவில்லை</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:5px;">
+                ${statusBadge}
+                <button type="button" class="btn btn-danger-soft btn-sm btn-del-staff" title="Delete Staff" onclick="openDeleteStaffLocModal('${jsId}','${jsName}')">🗑️</button>
+              </div>
             </div>
-            ${statusBadge}
           </div>`;
         }
-        const dotCls = isOnline ? '' : 'off';
-        const statusColor = isOnline ? 'var(--success)' : '#64748b';
-        const mapsPin = `https://www.google.com/maps?q=${latVal},${lngVal}`;
-        const mapsDir = `https://www.google.com/maps/dir/?api=1&destination=${latVal},${lngVal}`;
-        return `<div class="staff-loc-item">
-          <div style="flex:1; min-width:170px;">
-            <div style="font-weight:800; font-size:13px; display:flex; align-items:center; gap:5px; flex-wrap:wrap;"><span><span class="live-dot ${dotCls}"></span>${r.name}</span>${userLabel} ${statusBadge}</div>
-            <div class="meta-text">📍 ${Number(latVal).toFixed(5)}, ${Number(lngVal).toFixed(5)}${loc.accuracy ? ` • ±${loc.accuracy}m` : ''}</div>
-            <div class="meta-text" style="color:${statusColor}; font-weight:700;">🕒 ${isOnline ? '' : 'Last seen: '}${formatTimeAgo(loc.updatedAt)}</div>
+
+        const statusColor = r.isOnline ? 'var(--success)' : '#64748b';
+        const mapsDir = `https://www.google.com/maps/dir/?api=1&destination=${r.latVal},${r.lngVal}`;
+        return `<div class="${itemCls}" data-staff-id="${safeId}">
+          <div class="staff-loc-top">
+            <div style="flex:1; min-width:160px;">
+              <div style="font-weight:800; font-size:13px; display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
+                <span><span class="live-dot ${dotCls}"></span>${safeName}</span>${userLabel}
+              </div>
+              <div class="meta-text">📍 ${r.latVal.toFixed(5)}, ${r.lngVal.toFixed(5)}${batChip}</div>
+              <div class="meta-text" style="color:${statusColor}; font-weight:700;">🕒 ${r.isOnline ? '' : 'Last seen: '}${escapeTrackHtml(formatTimeAgo(r.updatedIso))}</div>
+            </div>
+            <div>${statusBadge}</div>
           </div>
-          <div style="display:flex; gap:5px;">
-            <a class="btn btn-primary btn-sm" href="${mapsPin}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">🗺 Map Pin</a>
-            <a class="btn btn-success btn-sm" href="${mapsDir}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">🧭 Route</a>
+          <div class="staff-loc-actions">
+            <button type="button" class="btn btn-primary btn-sm" onclick="focusStaffOnMap('${jsId}')">📍 Map Pin</button>
+            <a class="btn btn-success btn-sm" href="${mapsDir}" target="_blank" rel="noopener noreferrer" style="text-decoration:none; display:inline-flex; align-items:center;">🧭 Route</a>
+            <button type="button" class="btn btn-danger-soft btn-sm btn-del-staff" title="Delete Staff" onclick="openDeleteStaffLocModal('${jsId}','${jsName}')">🗑️</button>
           </div>
         </div>`;
       }).join('');
@@ -2734,6 +3726,8 @@
       if (settingsBtn) settingsBtn.style.display = isAdmin ? 'inline-block' : 'none';
       const addProdBtn = document.getElementById('btn-add-product');
       if (addProdBtn) addProdBtn.style.display = isAdmin ? 'inline-flex' : 'none';
+      const bulkImpBtn = document.getElementById('btn-bulk-import-products');
+      if (bulkImpBtn) bulkImpBtn.style.display = isAdmin ? 'inline-flex' : 'none';
       const editBrandBtn = document.getElementById('btn-edit-targets');
       if (editBrandBtn) editBrandBtn.style.display = isAdmin ? 'inline-flex' : 'none';
       const editDailyBtn = document.getElementById('btn-edit-daily-targets');
@@ -3716,6 +4710,377 @@
       p.stock += added; const np = Number(document.getElementById('si-new-pur').value);
       if (np > 0 && np !== p.purchaseRate) { p.purchaseRate = np; p.purHistory = [...(p.purHistory || []), { no: (p.purHistory?.length || 0) + 1, date: todayISO(), rate: np }]; }
       saveData(); closeModal('modal-stock-in'); renderProducts(); showToast(`+${added} Pcs ஸ்டாக் சேர்க்கப்பட்டது ✅`);
+    });
+
+    /* ---------------- EXCEL / CSV / PDF BULK IMPORT (Product Name, Purchase Rate, HSN Code) ---------------- */
+    let bulkImportRows = [];
+    let bulkImportFileName = '';
+
+    function escImpAttr(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function cleanImpNum(val) {
+      const cleaned = String(val ?? '').replace(/rs\.?/gi, '').replace(/[₹,\s]/g, '');
+      const n = parseFloat(cleaned);
+      return isFinite(n) && n >= 0 ? Number(n.toFixed(2)) : 0;
+    }
+
+    function cleanImpHsn(val) {
+      if (val === null || val === undefined) return '';
+      let s = String(val).trim();
+      if (/^\d+\.0+$/.test(s)) s = s.replace(/\.0+$/, '');
+      return s.replace(/\s+/g, '');
+    }
+
+    function isImpSkipRowText(text) {
+      const t = String(text || '').trim().toLowerCase();
+      if (!t || t.length < 2) return true;
+      return /^(total|grand\s*total|sub\s*total|subtotal|round\s*off|cgst|sgst|igst|gst\s*detail|taxable\s*amt|net\s*amount|total\s*amount|total\s*qty|bill\s*no|invoice\s*no|invoice\s*date|gstin|phone|address|bank|ifsc|page\s*\d|amount\s*in\s*words|authorised\s*signatory|customer\s*signature|hsn\s*summary|s\.?\s*no\b)/i.test(t);
+    }
+
+    function parseSpreadsheetRows(rawRows) {
+      if (!Array.isArray(rawRows) || !rawRows.length) return [];
+      const headerMatch = { name: -1, pur: -1, hsn: -1 };
+      let headerIdx = -1;
+
+      for (let i = 0; i < Math.min(rawRows.length, 15); i++) {
+        const row = rawRows[i];
+        if (!Array.isArray(row)) continue;
+        let nameC = -1, purExact = -1, purFallback = -1, hsnC = -1;
+        row.forEach((cell, c) => {
+          const s = String(cell ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+          if (!s) return;
+          if (nameC === -1 && /(product\s*name|item\s*name|particulars|description|goods|sku\s*name|product|item|பொருள்|^name$)/i.test(s) && !/company|brand|shop|customer|outlet|staff/i.test(s)) {
+            nameC = c;
+          }
+          if (purExact === -1 && /(purchase\s*rate|pur\.?\s*rate|p\.?\s*rate|cost\s*price|buying\s*price|purchase\s*price|landed\s*rate|^cost$)/i.test(s)) {
+            purExact = c;
+          } else if (purFallback === -1 && /(^rate$|unit\s*rate|basic\s*rate|net\s*rate|^price$)/i.test(s)) {
+            purFallback = c;
+          }
+          if (hsnC === -1 && /(hsn\s*code|hsn\/sac|hsn\s*no|^hsn$|^sac$)/i.test(s)) {
+            hsnC = c;
+          }
+        });
+        const bestPur = purExact !== -1 ? purExact : purFallback;
+        if (nameC !== -1 && (bestPur !== -1 || hsnC !== -1)) {
+          headerIdx = i;
+          headerMatch.name = nameC;
+          headerMatch.pur = bestPur;
+          headerMatch.hsn = hsnC;
+          break;
+        }
+      }
+
+      const startIdx = headerIdx >= 0 ? headerIdx + 1 : 0;
+      const out = [];
+      for (let i = startIdx; i < rawRows.length; i++) {
+        const row = rawRows[i];
+        if (!Array.isArray(row) || !row.some(c => String(c ?? '').trim() !== '')) continue;
+        let name = '', pur = 0, hsn = '';
+        if (headerIdx >= 0) {
+          name = String(row[headerMatch.name] ?? '').trim();
+          pur = headerMatch.pur >= 0 ? cleanImpNum(row[headerMatch.pur]) : 0;
+          hsn = headerMatch.hsn >= 0 ? cleanImpHsn(row[headerMatch.hsn]) : '';
+        } else {
+          // Positional fallback: skip leading serial number column if present
+          const cells = row.map(c => String(c ?? '').trim());
+          let nameIdx = cells.findIndex(c => /[a-zA-Z\u0B80-\u0BFF]{2,}/.test(c));
+          if (nameIdx === -1) continue;
+          name = cells[nameIdx];
+          for (let c = nameIdx + 1; c < cells.length; c++) {
+            const val = cells[c];
+            if (!val) continue;
+            const bare = cleanImpHsn(val);
+            if (!hsn && /^\d{4,8}$/.test(bare)) { hsn = bare; continue; }
+            if (!pur && /^[₹rs.\s]*\d+(?:[.,]\d+)?$/i.test(val)) { pur = cleanImpNum(val); }
+          }
+        }
+        if (!name || isImpSkipRowText(name)) continue;
+        if (!/[a-zA-Z\u0B80-\u0BFF]/.test(name)) continue;
+        out.push({ name, purchaseRate: pur, hsnCode: hsn });
+      }
+      return out;
+    }
+
+    async function parsePdfFile(file) {
+      if (!window.pdfjsLib) {
+        throw new Error('PDF.js library இன்னும் லோட் ஆகவில்லை. Internet இணைப்பை சரிபார்க்கவும்.');
+      }
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const buf = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+      const out = [];
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const lineMap = new Map();
+
+        (content.items || []).forEach(it => {
+          const str = String(it.str || '').trim();
+          if (!str) return;
+          const x = it.transform ? it.transform[4] : 0;
+          const y = it.transform ? Math.round(it.transform[5] / 4) * 4 : 0;
+          if (!lineMap.has(y)) lineMap.set(y, []);
+          lineMap.get(y).push({ x, str });
+        });
+
+        const sortedYs = Array.from(lineMap.keys()).sort((a, b) => b - a);
+        const lines = sortedYs.map(y => lineMap.get(y).sort((a, b) => a.x - b.x));
+
+        // Try detecting column X anchors from a header row on the page
+        let colX = { name: null, pur: null, hsn: null, headerYIdx: -1 };
+        for (let i = 0; i < lines.length; i++) {
+          const joined = lines[i].map(t => t.str).join(' ');
+          if (/(item|product|description|particulars)/i.test(joined) && /(hsn|rate|price|pur)/i.test(joined)) {
+            lines[i].forEach(tok => {
+              const s = tok.str.trim();
+              if (colX.name === null && /(item|product|description|particulars)/i.test(s)) colX.name = tok.x;
+              if (colX.hsn === null && /(hsn|sac)/i.test(s)) colX.hsn = tok.x;
+              if (/(purchase|pur\.?|cost)/i.test(s)) colX.pur = tok.x;
+              else if (colX.pur === null && /(^rate$|price)/i.test(s)) colX.pur = tok.x;
+            });
+            colX.headerYIdx = i;
+            break;
+          }
+        }
+
+        const startLine = colX.headerYIdx >= 0 ? colX.headerYIdx + 1 : 0;
+        for (let i = startLine; i < lines.length; i++) {
+          const tokens = lines[i];
+          const fullLine = tokens.map(t => t.str).join(' ').trim();
+          if (!fullLine || isImpSkipRowText(fullLine)) continue;
+          if (/(tax\s*invoice|gstin|bill\s*to|total\s*qty|for\s+happy|customer\s*signature)/i.test(fullLine)) continue;
+
+          let name = '', hsn = '', pur = 0;
+
+          if (colX.hsn !== null || colX.pur !== null) {
+            const nameParts = [];
+            let bestPurDist = Infinity;
+            let bestHsnDist = Infinity;
+
+            tokens.forEach(tok => {
+              const s = tok.str.trim();
+              if (!s) return;
+              const bareNum = s.replace(/[₹,\s]/g, '');
+              const isHsnCandidate = /^\d{4,8}$/.test(bareNum);
+              const isRateCandidate = /^\d+(?:\.\d{1,2})?$/.test(bareNum);
+
+              if (colX.hsn !== null && isHsnCandidate && Math.abs(tok.x - colX.hsn) < 60 && Math.abs(tok.x - colX.hsn) < bestHsnDist) {
+                hsn = bareNum;
+                bestHsnDist = Math.abs(tok.x - colX.hsn);
+                return;
+              }
+              if (colX.pur !== null && isRateCandidate && Math.abs(tok.x - colX.pur) < 60 && Math.abs(tok.x - colX.pur) < bestPurDist) {
+                pur = cleanImpNum(bareNum);
+                bestPurDist = Math.abs(tok.x - colX.pur);
+                return;
+              }
+              if (/[a-zA-Z\u0B80-\u0BFF]/.test(s) && (colX.name === null || tok.x < (Math.min(colX.hsn ?? Infinity, colX.pur ?? Infinity) - 8))) {
+                nameParts.push(s);
+              } else if (colX.name !== null && Math.abs(tok.x - colX.name) < 110 && !/^\d{1,3}\.?$/.test(s)) {
+                nameParts.push(s);
+              }
+            });
+            name = nameParts.join(' ').replace(/^\d+[\.\)]\s*/, '').trim();
+          }
+
+          // Fallback heuristic when header anchor alignment did not capture name
+          if (!name) {
+            const cleanedLine = fullLine.replace(/^\d+[\.\)]\s*/, '').trim();
+            const hsnMatch = cleanedLine.match(/\b(\d{4,8})\b/);
+            if (hsnMatch) hsn = hsnMatch[1];
+            const decMatches = cleanedLine.match(/\b\d+\.\d{1,2}\b/g);
+            if (decMatches && decMatches.length) {
+              pur = cleanImpNum(decMatches[0]);
+            }
+            // Keep leading textual product description before the first standalone numeric column
+            const descMatch = cleanedLine.match(/^([^\d₹]*[a-zA-Z\u0B80-\u0BFF][a-zA-Z0-9\u0B80-\u0BFF\s\-\/\(\)\.₹]*?)(?=\s+\d{4,8}\b|\s+\d+\.\d{1,2}\b|$)/);
+            if (descMatch) name = descMatch[1].trim();
+          }
+
+          if (!name || name.length < 2 || !/[a-zA-Z\u0B80-\u0BFF]/.test(name)) continue;
+          if (isImpSkipRowText(name)) continue;
+          // Avoid capturing pure date/header lines with neither rate nor HSN
+          if (!hsn && !pur && /[:@]|\b20\d{2}\b|\b\d{10}\b/.test(fullLine)) continue;
+          out.push({ name, purchaseRate: pur, hsnCode: hsn });
+        }
+      }
+      return out;
+    }
+
+    function isExistingProductName(name) {
+      const target = String(name || '').trim().toLowerCase();
+      if (!target) return false;
+      return db.products.some(p => String(p.name || '').trim().toLowerCase() === target);
+    }
+
+    function updateBulkImportSummary() {
+      const sumEl = document.getElementById('bulk-import-summary');
+      if (!sumEl) return;
+      const validRows = bulkImportRows.filter(r => String(r.name || '').trim() !== '');
+      const updCount = validRows.filter(r => isExistingProductName(r.name)).length;
+      const newCount = validRows.length - updCount;
+      sumEl.textContent = `${bulkImportFileName ? bulkImportFileName + ' • ' : ''}${validRows.length} rows (${newCount} New, ${updCount} Update) — சேமிக்கும் முன் திருத்தலாம்.`;
+    }
+
+    function renderBulkImportTable() {
+      const tbody = document.getElementById('bulk-import-tbody');
+      if (!tbody) return;
+      if (!bulkImportRows.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:14px;">பொருட்கள் எதுவும் இல்லை. "+ Row" மூலம் சேர்க்கலாம்.</td></tr>';
+        updateBulkImportSummary();
+        return;
+      }
+      tbody.innerHTML = bulkImportRows.map((r, idx) => {
+        const exists = isExistingProductName(r.name);
+        const badge = exists
+          ? '<span class="badge badge-blue" style="font-size:9.5px;">UPDATE</span>'
+          : '<span class="badge badge-green" style="font-size:9.5px;">NEW</span>';
+        return `<tr>
+          <td><input type="text" class="input" style="padding:5px 6px; font-size:12px;" value="${escImpAttr(r.name)}" data-imp-field="name" data-imp-idx="${idx}"></td>
+          <td><input type="number" step="0.01" min="0" class="input" style="padding:5px 6px; font-size:12px; text-align:right;" value="${escImpAttr(r.purchaseRate)}" data-imp-field="purchaseRate" data-imp-idx="${idx}"></td>
+          <td><input type="text" class="input" style="padding:5px 6px; font-size:12px;" value="${escImpAttr(r.hsnCode)}" data-imp-field="hsnCode" data-imp-idx="${idx}"></td>
+          <td style="text-align:center;" id="imp-status-${idx}">${badge}</td>
+          <td style="text-align:center;"><button type="button" class="btn btn-danger-soft btn-sm" style="padding:4px 7px;" onclick="removeBulkImportRow(${idx})">✕</button></td>
+        </tr>`;
+      }).join('');
+      tbody.querySelectorAll('input[data-imp-idx]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const i = Number(inp.dataset.impIdx);
+          const f = inp.dataset.impField;
+          if (!bulkImportRows[i]) return;
+          if (f === 'purchaseRate') {
+            bulkImportRows[i].purchaseRate = cleanImpNum(inp.value);
+          } else if (f === 'hsnCode') {
+            bulkImportRows[i].hsnCode = cleanImpHsn(inp.value);
+          } else {
+            bulkImportRows[i].name = inp.value;
+            const st = document.getElementById(`imp-status-${i}`);
+            if (st) {
+              st.innerHTML = isExistingProductName(inp.value)
+                ? '<span class="badge badge-blue" style="font-size:9.5px;">UPDATE</span>'
+                : '<span class="badge badge-green" style="font-size:9.5px;">NEW</span>';
+            }
+          }
+          updateBulkImportSummary();
+        });
+      });
+      updateBulkImportSummary();
+    }
+
+    function removeBulkImportRow(idx) {
+      bulkImportRows.splice(idx, 1);
+      renderBulkImportTable();
+    }
+
+    function confirmBulkImportProducts() {
+      const valid = bulkImportRows
+        .map(r => ({
+          name: String(r.name || '').trim(),
+          purchaseRate: cleanImpNum(r.purchaseRate),
+          hsnCode: cleanImpHsn(r.hsnCode)
+        }))
+        .filter(r => r.name.length > 0);
+      if (!valid.length) {
+        showToast('சேமிக்க குறைந்தது ஒரு பொருளாவது தேவை!');
+        return;
+      }
+      const defaultCompany = (activeProdCompany && activeProdCompany !== 'ALL') ? activeProdCompany : 'General';
+      let addedCount = 0;
+      let updatedCount = 0;
+      const baseTs = Date.now();
+
+      valid.forEach((row, idx) => {
+        const key = row.name.toLowerCase();
+        const existing = db.products.find(p => String(p.name || '').trim().toLowerCase() === key);
+        if (existing) {
+          if (Number(existing.purchaseRate) !== row.purchaseRate) {
+            existing.purchaseRate = row.purchaseRate;
+            existing.purHistory = [...(existing.purHistory || []), { no: (existing.purHistory?.length || 0) + 1, date: todayISO(), rate: row.purchaseRate }];
+          } else {
+            existing.purchaseRate = row.purchaseRate;
+          }
+          existing.hsnCode = row.hsnCode;
+          updatedCount++;
+        } else {
+          db.products.push({
+            id: 'p_' + baseTs + '_' + idx,
+            name: row.name,
+            company: defaultCompany,
+            ratePcs: 0,
+            rateSaram: 0,
+            rateJar: 0,
+            rateBox: 0,
+            basicPrice: 0,
+            purchaseRate: row.purchaseRate,
+            purHistory: [{ no: 1, date: todayISO(), rate: row.purchaseRate }],
+            pcsPerBox: 1,
+            stock: 0,
+            gstRate: 5,
+            hsnCode: row.hsnCode,
+            photo: ''
+          });
+          addedCount++;
+        }
+      });
+
+      saveData();
+      closeModal('modal-bulk-import-preview');
+      renderProducts();
+      showToast(`✅ Import முடிந்தது: ${addedCount} புதியவை, ${updatedCount} அப்டேட்!`);
+    }
+
+    document.getElementById('btn-bulk-import-products').addEventListener('click', () => {
+      document.getElementById('bulk-import-file').click();
+    });
+    document.getElementById('btn-bulk-import-add-row').addEventListener('click', () => {
+      bulkImportRows.push({ name: '', purchaseRate: 0, hsnCode: '' });
+      renderBulkImportTable();
+    });
+    document.getElementById('btn-bulk-import-confirm').addEventListener('click', confirmBulkImportProducts);
+    document.getElementById('bulk-import-file').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      bulkImportFileName = file.name;
+      const ext = file.name.split('.').pop().toLowerCase();
+      showToast('ஃபைல் படிக்கிறது... காத்திருக்கவும்');
+      try {
+        let rows = [];
+        if (ext === 'pdf') {
+          rows = await parsePdfFile(file);
+        } else if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') {
+          if (typeof XLSX === 'undefined') {
+            showToast('SheetJS (xlsx) library லோட் ஆகவில்லை!');
+            return;
+          }
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(buf, { type: 'array' });
+          const sheetName = wb.SheetNames[0];
+          const rawRows = sheetName ? XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: '' }) : [];
+          rows = parseSpreadsheetRows(rawRows);
+        } else {
+          showToast('.xlsx, .xls, .csv அல்லது .pdf ஃபைலைத் தேர்ந்தெடுக்கவும்!');
+          return;
+        }
+        if (!rows.length) {
+          showToast('இந்த ஃபைலில் பொருட்கள் எதுவும் கண்டறியப்படவில்லை!');
+          return;
+        }
+        bulkImportRows = rows;
+        renderBulkImportTable();
+        openModal('modal-bulk-import-preview');
+      } catch (err) {
+        console.error('Bulk import parse error:', err);
+        showToast('ஃபைல் படிப்பதில் பிழை ஏற்பட்டது!');
+      }
     });
 
     /* ---------------- BILLING + HISTORY + DISCOUNT ---------------- */
@@ -5470,7 +6835,15 @@ renderBookingProducts = function() {
   <!-- Happy Enterprise Firebase Live Sync இணைப்பு -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-  import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import {
+    getFirestore,
+    collection,
+    doc,
+    setDoc,
+    deleteDoc,
+    onSnapshot,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAM9-AZPmE7lTIByC4c29LRMOym3oQEzv0",
@@ -5485,9 +6858,15 @@ renderBookingProducts = function() {
   const fdb = getFirestore(app);
   const syncDocRef = doc(fdb, "happy_enterprise", "main_db");
   const authDocRef = doc(fdb, "happy_enterprise", "auth_accounts");
-  const staffLocDocRef = doc(fdb, "happy_enterprise", "staff_locations");
+  const staffLocColRef = collection(fdb, "staff_locations");
 
   let isUpdatingFromCloud = false;
+
+  const isValidLocField = (v) => {
+    if (v === null || v === undefined) return false;
+    const s = String(v).trim();
+    return Boolean(s) && !['undefined', 'null', 'nan'].includes(s.toLowerCase());
+  };
 
   // 1. பில் அல்லது டேட்டா சேமிக்கும்போது Cloud-க்கு அனுப்பும் Function
   window.saveAllToCloud = async function(data) {
@@ -5515,28 +6894,50 @@ renderBookingProducts = function() {
     }
   };
 
-  // 1c. Staff Live Geo-Location push (strictly skip invalid/undefined staffId or name)
+  // 1c. Staff Live Geo-Location push to Firestore collection: staff_locations/{staff_id}
   window.saveStaffLocationToCloud = async function(staffId, entry) {
     const cleanId = (staffId !== null && staffId !== undefined) ? String(staffId).trim() : '';
     const cleanName = (entry && entry.name !== null && entry.name !== undefined) ? String(entry.name).trim() : '';
-    const badVal = (v) => !v || ['undefined', 'null', 'nan'].includes(v.toLowerCase());
-    if (badVal(cleanId) || badVal(cleanName) || !entry || typeof entry !== 'object') {
+    if (!isValidLocField(cleanId) || !isValidLocField(cleanName) || !entry || typeof entry !== 'object') {
       console.warn('Skipped invalid staff_locations write:', staffId, entry);
       return;
     }
-    try {
-      await setDoc(staffLocDocRef, {
-        [cleanId]: Object.assign({}, entry, { staffId: cleanId, name: cleanName }),
-        updatedAt: new Date().toISOString()
-      }, { merge: true });
-    } catch (e) {
-      console.error("Location cloud push error:", e);
-    }
+    const latNum = entry.latitude != null ? Number(entry.latitude) : (entry.lat != null ? Number(entry.lat) : null);
+    const lngNum = entry.longitude != null ? Number(entry.longitude) : (entry.lng != null ? Number(entry.lng) : null);
+    const speedNum = (entry.speed != null && isFinite(Number(entry.speed))) ? Math.max(0, Math.round(Number(entry.speed))) : 0;
+    const batteryNum = (entry.battery != null && isFinite(Number(entry.battery))) ? Math.max(0, Math.min(100, Math.round(Number(entry.battery)))) : null;
+    const rawStatus = String(entry.status || '').trim();
+    const statusNorm = (rawStatus === 'Moving' || rawStatus === 'Stopped' || rawStatus === 'Offline')
+      ? rawStatus
+      : (rawStatus.toLowerCase() === 'offline' ? 'Offline' : (speedNum >= 2 ? 'Moving' : 'Stopped'));
+    const isActiveFlag = statusNorm !== 'Offline' && entry.is_active !== false;
+
+    const docPayload = {
+      staff_id: cleanId,
+      name: cleanName,
+      speed: speedNum,
+      battery: batteryNum,
+      status: statusNorm,
+      last_updated: serverTimestamp(),
+      is_active: isActiveFlag
+    };
+    if (latNum != null && isFinite(latNum)) docPayload.latitude = latNum;
+    if (lngNum != null && isFinite(lngNum)) docPayload.longitude = lngNum;
+
+    await setDoc(doc(fdb, "staff_locations", cleanId), docPayload, { merge: true });
   };
+
+  // 1d. Delete staff record from Firestore collection: staff_locations/{staff_id}
+  window.deleteStaffLocationFromCloud = async function(staffId) {
+    const cleanId = (staffId !== null && staffId !== undefined) ? String(staffId).trim() : '';
+    if (!isValidLocField(cleanId)) return;
+    await deleteDoc(doc(fdb, "staff_locations", cleanId));
+  };
+
   if (window._pendingStaffLocPush && window._pendingStaffLocPush.staffId) {
     const pending = window._pendingStaffLocPush;
     window._pendingStaffLocPush = null;
-    window.saveStaffLocationToCloud(pending.staffId, pending.entry);
+    window.saveStaffLocationToCloud(pending.staffId, pending.entry).catch(() => {});
   }
 
   // 2. Cloud-ல் மாற்றம் நடந்தால் உடனே அனைத்து Admin/Staff மொபைல்களிலும் Live-ஆக அப்டேட் செய்யும்
@@ -5592,49 +6993,55 @@ renderBookingProducts = function() {
     }
   });
 
-  // 4. Staff Live Geo-Tracking live listener (filter out undefined/invalid records)
-  onSnapshot(staffLocDocRef, (snap) => {
-    if (snap.exists()) {
-      const data = snap.data() || {};
-      const cleaned = {};
-      const isValidField = (v) => {
-        if (v === null || v === undefined) return false;
-        const s = String(v).trim();
-        return Boolean(s) && !['undefined', 'null', 'nan'].includes(s.toLowerCase());
-      };
-      Object.keys(data).forEach(k => {
-        const item = data[k];
-        if (k === 'updatedAt' || !isValidField(k) || !item || typeof item !== 'object') return;
-        const sid = isValidField(item.staffId) ? String(item.staffId).trim() : String(k).trim();
-        const sname = isValidField(item.name) ? String(item.name).trim() : '';
-        if (!isValidField(sid) || !isValidField(sname)) return;
-        const hasLat = item.latitude != null || item.lat != null;
-        const hasLng = item.longitude != null || item.lng != null;
-        if (hasLat && hasLng) {
-          cleaned[sid] = Object.assign({}, item, {
-            staffId: sid,
-            name: sname,
-            username: isValidField(item.username) ? String(item.username).trim() : '',
-            latitude: item.latitude != null ? item.latitude : item.lat,
-            longitude: item.longitude != null ? item.longitude : item.lng,
-            lat: item.lat != null ? item.lat : item.latitude,
-            lng: item.lng != null ? item.lng : item.longitude,
-            status: item.status || 'online'
-          });
-        } else if (item.status === 'offline') {
-          cleaned[sid] = Object.assign({}, item, {
-            staffId: sid,
-            name: sname,
-            username: isValidField(item.username) ? String(item.username).trim() : ''
-          });
-        }
-      });
-      liveStaffLocations = cleaned;
-      try { localStorage.setItem(STAFF_LOC_STORAGE_KEY, JSON.stringify(liveStaffLocations)); } catch (e) {}
-      if (typeof currentUserRole !== 'undefined' && currentUserRole === 'ADMIN' && typeof renderStaffTracking === 'function') {
-        renderStaffTracking();
+  // 4. Real-time listener on Firestore collection `staff_locations`
+  onSnapshot(staffLocColRef, (snapshot) => {
+    const cleaned = {};
+    snapshot.forEach((docSnap) => {
+      const docId = docSnap.id;
+      const item = docSnap.data() || {};
+      if (!isValidLocField(docId)) return;
+      const sid = isValidLocField(item.staff_id) ? String(item.staff_id).trim() : String(docId).trim();
+      const sname = isValidLocField(item.name) ? String(item.name).trim() : '';
+      if (!isValidLocField(sid) || !isValidLocField(sname)) return;
+
+      let updatedIso = '';
+      const rawTs = item.last_updated || item.updatedAt;
+      if (rawTs && typeof rawTs.toDate === 'function') {
+        updatedIso = rawTs.toDate().toISOString();
+      } else if (rawTs && typeof rawTs.toMillis === 'function') {
+        updatedIso = new Date(rawTs.toMillis()).toISOString();
+      } else if (typeof rawTs === 'string') {
+        updatedIso = rawTs;
       }
+
+      const latVal = item.latitude != null ? Number(item.latitude) : (item.lat != null ? Number(item.lat) : null);
+      const lngVal = item.longitude != null ? Number(item.longitude) : (item.lng != null ? Number(item.lng) : null);
+      const hasCoords = latVal != null && lngVal != null && isFinite(latVal) && isFinite(lngVal);
+
+      if (hasCoords || String(item.status || '').toLowerCase() === 'offline' || item.is_active === false) {
+        cleaned[sid] = {
+          staff_id: sid,
+          staffId: sid,
+          name: sname,
+          username: isValidLocField(item.username) ? String(item.username).trim() : '',
+          latitude: hasCoords ? latVal : null,
+          longitude: hasCoords ? lngVal : null,
+          speed: (item.speed != null && isFinite(Number(item.speed))) ? Math.max(0, Math.round(Number(item.speed))) : 0,
+          battery: (item.battery != null && isFinite(Number(item.battery))) ? Math.max(0, Math.min(100, Math.round(Number(item.battery)))) : null,
+          status: item.status || 'Stopped',
+          is_active: item.is_active !== false && String(item.status || '').toLowerCase() !== 'offline',
+          last_updated: updatedIso,
+          updatedAt: updatedIso
+        };
+      }
+    });
+    liveStaffLocations = cleaned;
+    try { localStorage.setItem(STAFF_LOC_STORAGE_KEY, JSON.stringify(liveStaffLocations)); } catch (e) {}
+    if (typeof currentUserRole !== 'undefined' && currentUserRole === 'ADMIN' && typeof renderStaffTracking === 'function') {
+      renderStaffTracking();
     }
+  }, (err) => {
+    console.error('staff_locations snapshot error:', err);
   });
 </script>
 
